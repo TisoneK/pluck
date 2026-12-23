@@ -61,6 +61,7 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
+| Amani | OF01SS01 | zgo/glm-5.4 | bootstrap session: initialize pluck with git + Context Ledger | Working | kickoff Phase 2 check-in |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,
