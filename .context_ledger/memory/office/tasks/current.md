@@ -14,4 +14,4 @@ entry and backlog before starting.
 
 - **Session:** 2026-12-23 — Amani (OF01SS01) / zgo/glm-5.4
 - **Task:** Bootstrap session: initialize the pluck repo with the git identity + Context Ledger (vendor core, fill memory, wire entry points, first push to `main`), then close the session out per protocol
-- **Status:** in-progress
+- **Status:** blocked (the PAT pasted in chat was lost at context compaction — the bootstrap is committed locally as `192820c` but NOT pushed; with a PAT: push, then kickoff Phase 1 onward)
