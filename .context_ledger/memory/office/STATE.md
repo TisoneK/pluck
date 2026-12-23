@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-23T09:43:16Z_
+_Regenerated: 2026-12-23T09:44:00Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-23)
@@ -18,7 +18,7 @@ _Regenerated: 2026-12-23T09:43:16Z_
 - **Amani** (OF01SS01) — Working — bootstrap session: initialize pluck with git + Context Ledger
 
 ## Current task
-- **2026-12-23 — Amani (OF01SS01) / zgo/glm-5.4** — Bootstrap session: initialize the pluck repo with the git identity + Context Ledger (vendor core, fill memory, wire entry points, first pus… — *blocked (the PAT pasted in chat was lost at context compaction — the bootstrap is committed locally as `192820c` but NOT pushed; with a PAT: push, then kickoff Phase 1 onward)*
+- **2026-12-23 — Amani (OF01SS01) / zgo/glm-5.4** — Bootstrap session: initialize the pluck repo with the git identity + Context Ledger (vendor core, fill memory, wire entry points, first pus… — *in-progress*
 
 ## Backlog — High priority (the top of the queue)
 (none)
