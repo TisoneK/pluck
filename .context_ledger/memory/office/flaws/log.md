@@ -40,3 +40,30 @@ names them), and roll-up candidates.
 - **Root cause:** The only store the protocol leaves for a public-repo cloud session is the chat message, and a chat message does not survive context compaction, while the gitignored `memory/secrets/github-pat` file does (within the sandbox). The protocol argues about the file's *reset* durability but never about its *context* durability.
 - **Suggested fix:** (1) Rescope Step 1 to "Obtain PAT (private clone OR any push)": a public repo is cloned anonymously but still needs the PAT to push — do not skip. (2) Make the first write after the secrets directory exists (i.e. right after `ledger-sync bootstrap`, before any reading) be the pasted value in `memory/secrets/github-pat` (mode 600, `git check-ignore` proven), and read `GIT_TOKEN` from that file in each command. (3) Add a pitfall: "A chat message does not survive context compaction — a credential that exists only in chat is lost with it; the secrets file is the session's store, not a convenience."
 - **Status:** open
+
+---
+## 2026-12-23 — Amani / zgo/glm-5.4 (Session 1)
+
+- **Flaw:** The codename form a new session should take is stated three different ways. `office/agents/roster.md` says "Use the structured form `OF<oo>SS<ss>` … new sessions take the structured form". `ledger-mem`'s usage says "a live roster codename must be S<NNN> (solo) or OF<NN>SS<NN> (cohort)". The cloud edition (lines 427, 443, 445, 1088), the generated `AGENTS.md` and `CLAUDE.md` (from `core/templates/`) and `memory/collaboration/README.md` (lines 14, 34, 50) all say `S<NNN>` and never mention the structured form.
+- **Symptom:** An agent that follows the edition or the entry points signs `S001`; one that follows the roster header signs `OF01SS01`; one that reads the `ledger-mem` help is told the structured form is for cohorts. This session met the rule only in the roster header and took `OF01SS01`.
+- **Root cause:** core 2.4.0 taught the tools the structured form and later PATCHes fixed the tooling ("both forms match now", "usage and error strings … name both forms"), but the prose that tells a new session which form to *take* was unified nowhere: the roster template got one sentence, every other document kept `S<NNN>`.
+- **Suggested fix:** State the rule once (in `ledger-schema.md` → "The live office") and reference it from the roster header, the check-in step of both editions, Pitfall 45, the `AGENTS.md`/`CLAUDE.md` templates and `collaboration/README.md`; align the `ledger-mem` usage line with it.
+- **Status:** open
+
+---
+## 2026-12-23 — Amani / zgo/glm-5.4 (Session 1)
+
+- **Flaw:** The solo-session claim/release ceremony is documented only in `memory/collaboration/README.md` ("Solo sessions use the same light path … your session still writes a `claim` … at start and a `release` … at close"). The step lists say otherwise by omission: cloud edition line 153 ("Without those IDs, the existing one-agent-per-repo workflow and `tasks/current.md` lock remain in force"), Step 3 (line 448) and Step 15 (line 587) tell only collaboration sessions to emit a `claim` / `release`, and `kickoff.md` Phase 3 routes a solo session to no event at all.
+- **Symptom:** An agent that follows the steps never writes its solo claim or release. This session found the ceremony only because kickoff Phase 3 orders the collaboration README read in full, and could not tell from the docs whether the integration gate should take its own `--session <codename> --issue <slug>` scope.
+- **Root cause:** The light path was extended to solo sessions in one document; the editions' steps and the kickoff were not updated with it.
+- **Suggested fix:** In both editions' check-in step and Step 15, and in `kickoff.md` Phase 3: "Solo sessions write a `claim` at start and a `release` at close too (`collaboration/README.md`)", and say whether the integration gate takes the solo scope.
+- **Status:** open
+
+---
+## 2026-12-23 — Amani / zgo/glm-5.4 (Session 1)
+
+- **Flaw:** `ledger-sync status` rewrites the tracked `memory/core.lock` the first time it runs on a host (and whenever the source clone moves): `record_source` skips the write only when the `source_*` block is unchanged, and that block carries a host-specific absolute `source_path`. Neither `kickoff.md` Phase 1 (which ends at "commit a new `.claude/settings.json` on its own") nor Step 3 of the edition says what to do when `core.lock` changes.
+- **Symptom:** Phase 1 left a modified tracked file with no instruction, and Phase 2 then expects "`git pull --ff-only` on a clean tree". Cost: one small commit (`ed8077d`) and a stop to decide whether a dirty `core.lock` was expected. A project worked on from several hosts gets one such commit per host switch.
+- **Root cause:** Provenance recording writes to a tracked file as a side effect of a command the kickoff presents as a read-only check (`# drift: is a newer core available?`), and no commit instruction was added for the case where it changes.
+- **Suggested fix:** One line in `kickoff.md` Phase 1 after `status`: "if `memory/core.lock` changed, commit it (`chore(ledger): record core source provenance`)". Optionally record the source path relative to the project so a host switch stops rewriting it.
+- **Status:** open
