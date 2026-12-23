@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "20261223T094501Z-Amani-d846a004",
+  "type": "claim",
+  "session": "OF01SS01",
+  "agent": "Amani",
+  "created": "2026-12-23T09:45:01Z",
+  "issue": "bootstrap",
+  "body": "Solo session: initialize the pluck repo with git + the Context Ledger (vendored core 2.5.2, initial memory, entry points, guard hooks) and push it to main. The scope is safe to take: the repo was empty and the board had no row. The repo has no product code yet. Already on main: 192820c, 4e2880d, ed8077d, 25e012a, 04bf84b, 0242946, 5cc0c2e.",
+  "paths": [".context_ledger/", "AGENTS.md", "CLAUDE.md", ".claude/settings.json"],
+  "refs": [],
+  "option": null,
+  "selected": null,
+  "owner": null,
+  "participants": []
+}
