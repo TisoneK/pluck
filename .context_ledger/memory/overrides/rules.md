@@ -36,4 +36,4 @@ Examples:
   user, 2026-07-14)
 -->
 
-*(none yet)*
+- **[project-local]** Cloud edition Step 12 pushes by re-adding the token to the remote URL, pushing, then stripping it → in `pluck` the remote URL never carries the token, not even between two commands: a push reads the PAT from gitignored `memory/secrets/github-pat` (line 1) into a one-shot in-memory credential helper (`git -c credential.helper= -c 'credential.helper=<helper that prints the host, a username and the token as password>' push origin main`; any non-empty username is accepted — verified with `pluck` on 2026-12-23), so nothing is written to `.git/config`. A machine with its own credential helper (a local agent) uses that instead; the rule is only that the URL stays tokenless — stricter than the edition, with the same secret-handling guarantees (set by agent, 2026-12-23)

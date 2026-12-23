@@ -51,6 +51,8 @@ becomes a backlog row or an ADR in `plans/decisions.md`).
 
 | ID | Summary |
 |----|---------|
+| P-2026-12-23-1 | Open question, needs the owner: what is `pluck`? The repo has no README, code, manifest or CI — only the Context Ledger and its entry points — so its purpose is recorded nowhere. Once stated, write a README and a `.gitignore` from facts rather than guesses (asked in the 2026-12-23 review) |
+| P-2026-12-23-2 | Open question, needs the owner: how should feature work reach `main` — feature branch → pull request, or direct push? Bootstrap used the protocol default (direct push) because the repo was empty and no branch workflow was stated; the answer goes into `workflows/active.md` and `user/preferences.md` |
 
 ## Deferred work
 
@@ -60,6 +62,7 @@ out of the queue, not into the void.
 
 | ID | Summary |
 |----|---------|
+| P-2026-12-23-3 | Deferred until there is code: `workflows/gates.conf` lists no project commands and hybrid discovery finds none, so every pre-commit gate passes with a NOTICE — add the lint / typecheck / test / build lines once `pluck` has a manifest |
 
 ## Someday
 

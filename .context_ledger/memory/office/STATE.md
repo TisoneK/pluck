@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-23T09:44:00Z_
+_Regenerated: 2026-12-23T09:58:13Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-23)
@@ -15,10 +15,10 @@ _Regenerated: 2026-12-23T09:44:00Z_
 - Full params: `memory/workflows/active.md`
 
 ## Office — who's in, right now
-- **Amani** (OF01SS01) — Working — bootstrap session: initialize pluck with git + Context Ledger
+- **Amani** (OF01SS01) — Done — bootstrap session: initialize pluck with git + Context Ledger
 
 ## Current task
-- **2026-12-23 — Amani (OF01SS01) / zgo/glm-5.4** — Bootstrap session: initialize the pluck repo with the git identity + Context Ledger (vendor core, fill memory, wire entry points, first pus… — *in-progress*
+(idle — no task recorded)
 
 ## Backlog — High priority (the top of the queue)
 (none)
@@ -26,9 +26,10 @@ _Regenerated: 2026-12-23T09:44:00Z_
 _0 medium, 0 low priority row(s) — see tasks/backlog.md_
 
 ## Logs at a glance — open only if your task touches these
-- flaws/log.md (protocol/.context_ledger friction): 1 entry, last added 2026-12-23
+- flaws/log.md (protocol/.context_ledger friction): 4 entries, last added 2026-12-23
 - inefficiencies/log.md (project code/env friction): 0 entries
 - plans/decisions.md (ADRs in force — respected, not relitigated): 0 entries
 
 ## Collaboration
-(no collaboration/events — collaboration never used)
+- 1 event(s) on file; most recent: `20261223T094501Z-Amani-d846a004.json`
+- Full trail + rules: `memory/collaboration/README.md`; live status: `ledger-collab status --session <S> --issue <slug>`

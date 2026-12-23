@@ -19,14 +19,7 @@ records.
   Detail: .context_ledger/memory/office/sessions/YYYY-MM-DD-N/notes.md (or \"summary only\").
 -->
 
-<!-- GC GUIDANCE (not part of the template — remove this comment before committing):
-- Keep all entries from the last ~10 sessions.
-- Older entries: distill key facts into the durable logs (decisions,
-  inefficiencies, backlog) if they haven't been promoted already, then
-  remove the summary line. The compact entry in agents/sessions.md is
-  the permanent record that the session happened.
-- Never let SUMMARY.md become another giant history file — if it exceeds
-  ~40 lines, it's time to compress.
-- A removed summary line MUST have a corresponding permanent entry in
-  agents/sessions.md — never delete the only record of a session.
--->
+---
+- **2026-12-23 — Session 1** — Amani (OF01SS01) / zgo/glm-5.4 — bootstrapped `pluck`: Context Ledger core 2.5.2, memory and entry points pushed to `main`; no product code yet.
+  Key discovery: a PAT that lives only in chat is lost at context compaction — store it in `memory/secrets/` first (flaw logged).
+  Detail: .context_ledger/memory/office/sessions/2026-12-23-1/notes.md

@@ -12,6 +12,6 @@ entry and backlog before starting.
 - **Status:** in-progress | done | blocked (<blocker>)
 -->
 
-- **Session:** 2026-12-23 — Amani (OF01SS01) / zgo/glm-5.4
-- **Task:** Bootstrap session: initialize the pluck repo with the git identity + Context Ledger (vendor core, fill memory, wire entry points, first push to `main`), then close the session out per protocol
-- **Status:** in-progress
+- **Session:** —
+- **Task:**
+- **Status:** idle
