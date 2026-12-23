@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-23T09:58:13Z_
+_Regenerated: 2026-12-23T09:59:13Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-23)
@@ -15,7 +15,7 @@ _Regenerated: 2026-12-23T09:58:13Z_
 - Full params: `memory/workflows/active.md`
 
 ## Office — who's in, right now
-- **Amani** (OF01SS01) — Done — bootstrap session: initialize pluck with git + Context Ledger
+(office empty — no live roster rows)
 
 ## Current task
 (idle — no task recorded)
@@ -31,5 +31,5 @@ _0 medium, 0 low priority row(s) — see tasks/backlog.md_
 - plans/decisions.md (ADRs in force — respected, not relitigated): 0 entries
 
 ## Collaboration
-- 1 event(s) on file; most recent: `20261223T094501Z-Amani-d846a004.json`
+- 2 event(s) on file; most recent: `20261223T095836Z-Amani-69043e91.json`
 - Full trail + rules: `memory/collaboration/README.md`; live status: `ledger-collab status --session <S> --issue <slug>`

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "20261223T095836Z-Amani-69043e91",
+  "type": "release",
+  "session": "OF01SS01",
+  "agent": "Amani",
+  "created": "2026-12-23T09:58:36Z",
+  "issue": "bootstrap",
+  "body": "Bootstrap scope released: pluck is on main with the core 2.5.2 ledger, its memory and the entry points; no product code existed, so nothing else changed. Report: office/reviews/2026-12-23-review.md",
+  "paths": [],
+  "refs": ["20261223T094501Z-Amani-d846a004", "192820c803a41a131c3457e8a27250e26e7c607a", "4e2880dc62e0944e56e2250ae9b9ff5462be75c2", "ed8077d14981cad8197316dfaedc49e4fb28b785", "25e012a58aa262559d861650576871ec8ac444c5", "04bf84b148d99a7e05d6bc4de42cf5311dc66cfc", "0242946d5929d6d65a040132573243364fed1fde", "5cc0c2e514c96fee71e21684863c9a5df057c0fa", "ee1ac072c3ac3ce293d345a6349d3fb2362893e5", "37c77c46ead2cdb18f11fd5b230f0d513b9a9d83", "7148196928f4b1282557927d8def422f58f18638", "456220dfce54735336e3b00e990e0f1e71880f2a"],
+  "option": null,
+  "selected": null,
+  "owner": null,
+  "participants": []
+}
