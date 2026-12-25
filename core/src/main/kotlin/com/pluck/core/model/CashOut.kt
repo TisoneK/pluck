@@ -2,8 +2,8 @@ package com.pluck.core.model
 
 /**
  * A point at which a round can be cashed out: the row reached and the payout
- * multiplier there. For Apple of Fortune these run x1.93 (row 1, bottom) up to
- * x349.68 (row 8, top) — spec §4.
+ * multiplier there. For Apple of Fortune these run x1.23 (row 1, bottom) up to
+ * x349.68 (row 10, top) — spec §4.
  *
  * The concrete values come from the game card, never hard-coded in the Brain.
  */
