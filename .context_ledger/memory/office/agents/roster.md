@@ -61,6 +61,7 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
+| Baraka | OF01SS02 | claude-opus-4-8 | Scaffold the Pluck Android project structure from spec v1 | Working | Phase 2 check-in (retroactive — see sessions.md Session 2) |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,
