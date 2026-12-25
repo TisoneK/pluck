@@ -11,12 +11,17 @@ import java.io.File
  * Screenshots (not video) because recognition and Replay work per-frame: the
  * saved frames feed [com.pluck.app.eyes.ReplayScreenReader] and give real
  * sample images for building and testing recognition and for later analysis.
- * Saving is throttled (see [maybeSave]) so a folder stays a manageable size.
+ *
+ * Saving is throttled by time (see [maybeSave]) and deduplicated: a frame that
+ * is near-identical to the last saved one (perceptual dHash within
+ * [DEDUP_THRESHOLD]) is skipped, so a still screen collapses to one frame while
+ * every real change is kept. Thresholds were tuned on real session frames.
  */
 class SessionRecorder(val directory: File) {
 
     private var saved = 0
     private var lastSaveMs = 0L
+    private var lastHash: Long? = null
 
     val frameCount: Int get() = saved
 
@@ -30,6 +35,15 @@ class SessionRecorder(val directory: File) {
      */
     fun maybeSave(frame: Frame, nowMs: Long, minIntervalMs: Long): Boolean {
         if (saved > 0 && nowMs - lastSaveMs < minIntervalMs) return false
+
+        // Dedup: skip a frame that looks the same as the last one we saved.
+        val hash = dHash(frame.bitmap)
+        val prev = lastHash
+        if (prev != null && hammingDistance(hash, prev) < DEDUP_THRESHOLD) {
+            lastSaveMs = nowMs // checked this slot; re-check at the next interval
+            return false
+        }
+
         val file = File(directory, "frame_%06d.jpg".format(saved + 1))
         return try {
             file.outputStream().use { out ->
@@ -37,11 +51,44 @@ class SessionRecorder(val directory: File) {
             }
             saved++
             lastSaveMs = nowMs
+            lastHash = hash
             true
         } catch (e: Exception) {
             false
         }
     }
+
+    /**
+     * 64-bit difference hash: scale to 9×8 grayscale and, per row, compare each
+     * pixel with its right neighbour. Robust to JPEG noise and tiny shimmer,
+     * sensitive to real structural change (a revealed tile, a new screen).
+     */
+    private fun dHash(bitmap: Bitmap): Long {
+        val w = 9
+        val h = 8
+        val small = Bitmap.createScaledBitmap(bitmap, w, h, true)
+        var hash = 0L
+        var idx = 0
+        for (y in 0 until h) {
+            for (x in 0 until w - 1) {
+                if (luma(small.getPixel(x, y)) > luma(small.getPixel(x + 1, y))) {
+                    hash = hash or (1L shl idx)
+                }
+                idx++
+            }
+        }
+        small.recycle()
+        return hash
+    }
+
+    private fun luma(color: Int): Int {
+        val r = (color shr 16) and 0xFF
+        val g = (color shr 8) and 0xFF
+        val b = color and 0xFF
+        return (r * 299 + g * 587 + b * 114) / 1000
+    }
+
+    private fun hammingDistance(a: Long, b: Long): Int = java.lang.Long.bitCount(a xor b)
 
     /** Write the session metadata file. Safe to call once at the end. */
     fun finish(mode: String, startedAtMs: Long, stoppedAtMs: Long, width: Int, height: Int) {
@@ -60,5 +107,10 @@ class SessionRecorder(val directory: File) {
 
     companion object {
         private const val JPEG_QUALITY = 80
+
+        // A saved frame within this dHash Hamming distance of the previous one
+        // is treated as a duplicate and skipped. 3 drops exact/near-exact stills
+        // while keeping real changes (tuned on real session frames).
+        private const val DEDUP_THRESHOLD = 3
     }
 }

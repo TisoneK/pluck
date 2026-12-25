@@ -294,7 +294,7 @@ class FloatingControlService : LifecycleService() {
         private const val NOTIFICATION_ID = 1
         private const val CAPTURE_INTERVAL_MS = 120L
         private const val CAPTURE_SCALE = 0.5
-        private const val SAVE_INTERVAL_MS = 500L
+        private const val SAVE_INTERVAL_MS = 1000L
 
         const val EXTRA_RESULT_CODE = "com.pluck.app.extra.RESULT_CODE"
         const val EXTRA_DATA = "com.pluck.app.extra.DATA"
