@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [SessionEntity::class, RoundEntity::class],
     version = 1,
-    exportSchema = true,
+    exportSchema = false,
 )
 abstract class LogbookDatabase : RoomDatabase() {
 
