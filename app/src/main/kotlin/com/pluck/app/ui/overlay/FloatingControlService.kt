@@ -1,35 +1,73 @@
 package com.pluck.app.ui.overlay
 
+import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
 import com.pluck.app.R
 import com.pluck.app.databinding.ViewFloatingControlBinding
+import com.pluck.app.eyes.MediaProjectionScreenReader
+import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Foreground service that hosts a running session and shows the floating
- * control — stop, mode, rounds, profit/loss (spec §9). Pressing stop ends the
- * session from any state (spec §8, §12) by stopping the service, which cancels
- * the engine's coroutine scope ([lifecycleScope]).
+ * control — a draggable card that can collapse to a bubble (spec §9). Pressing
+ * stop ends the session from any state (spec §8, §12) by stopping the service,
+ * which cancels the engine's coroutine scope ([lifecycleScope]).
  *
- * Scaffold: the overlay and foreground notification are wired; constructing and
- * running [com.pluck.app.engine.PluckEngine] from the chosen config is the next
- * step.
+ * First Eyes increment: when started with a MediaProjection consent token, it
+ * captures the live screen and reports the frame size and rate in the overlay.
+ * The overlay keeps the screen awake so a session survives the display dimming.
+ * Recognition (turning frames into game state) and the Brain/Hands come next.
  */
 class FloatingControlService : LifecycleService() {
 
     private var overlay: View? = null
+    private var statusView: TextView? = null
+
+    private var projection: MediaProjection? = null
+    private var reader: MediaProjectionScreenReader? = null
+
+    private lateinit var windowManager: WindowManager
+    private lateinit var binding: ViewFloatingControlBinding
+
+    // FLAG_KEEP_SCREEN_ON stops the display sleeping while a session runs, which
+    // also keeps MediaProjection alive (it would otherwise stop on screen-off).
+    private val layoutParams = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+        PixelFormat.TRANSLUCENT,
+    ).apply { gravity = Gravity.TOP or Gravity.START }
 
     override fun onCreate() {
         super.onCreate()
@@ -39,27 +77,131 @@ class FloatingControlService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        // TODO: read the chosen Mode/Rules/card name from the intent, build the
-        //  Eyes/Hands for that mode, then:
-        //    lifecycleScope.launch { engine.run(); stopSelf() }
+
+        val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
+            ?: Activity.RESULT_CANCELED
+        @Suppress("DEPRECATION")
+        val data = intent?.getParcelableExtra<Intent>(EXTRA_DATA)
+        if (reader == null && resultCode == Activity.RESULT_OK && data != null) {
+            startCapture(resultCode, data)
+        }
         return START_NOT_STICKY
     }
 
+    private fun startCapture(resultCode: Int, data: Intent) {
+        val manager = getSystemService(MediaProjectionManager::class.java)
+        val projection = manager.getMediaProjection(resultCode, data) ?: run {
+            statusView?.text = getString(R.string.eyes_unavailable)
+            return
+        }
+        projection.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() = stopSelf()
+        }, Handler(Looper.getMainLooper()))
+        this.projection = projection
+
+        // Capture at a reduced resolution — far less work per frame, and enough
+        // detail for watching / recognition. Tune CAPTURE_SCALE as needed.
+        val metrics = resources.displayMetrics
+        val reader = MediaProjectionScreenReader(
+            projection = projection,
+            width = (metrics.widthPixels * CAPTURE_SCALE).toInt(),
+            height = (metrics.heightPixels * CAPTURE_SCALE).toInt(),
+            densityDpi = metrics.densityDpi,
+        )
+        this.reader = reader
+
+        lifecycleScope.launch(Dispatchers.Default) {
+            var frames = 0
+            val startMs = SystemClock.elapsedRealtime()
+            while (isActive) {
+                val frame = try {
+                    reader.capture()
+                } catch (e: Exception) {
+                    null
+                }
+                if (frame != null) {
+                    frames++
+                    val w = frame.bitmap.width
+                    val h = frame.bitmap.height
+                    frame.bitmap.recycle()
+                    val seconds = (SystemClock.elapsedRealtime() - startMs) / 1000.0
+                    val fps = if (seconds > 0) frames / seconds else 0.0
+                    val text = getString(R.string.eyes_watching, w, h, frames, fps)
+                    withContext(Dispatchers.Main) { statusView?.text = text }
+                }
+                delay(CAPTURE_INTERVAL_MS)
+            }
+        }
+    }
+
     private fun showOverlay() {
-        val binding = ViewFloatingControlBinding.inflate(LayoutInflater.from(this))
-        binding.status.text = getString(R.string.app_name)
+        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        // Material components (the Stop button) need a Material theme on the
+        // inflating context; a Service doesn't carry the app theme like an
+        // Activity, so wrap it explicitly.
+        val themed = ContextThemeWrapper(this, R.style.Theme_Pluck)
+        binding = ViewFloatingControlBinding.inflate(LayoutInflater.from(themed))
+        binding.status.text = getString(R.string.eyes_starting)
+        statusView = binding.status
+
         binding.stopButton.setOnClickListener { stopSelf() }
+        binding.hideButton.setOnClickListener { collapse() }
+        attachDrag(binding.dragHandle, onTap = null)
+        attachDrag(binding.bubble) { expand() }
 
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT,
-        ).apply { gravity = Gravity.TOP or Gravity.END }
+        val metrics = resources.displayMetrics
+        layoutParams.x = (metrics.widthPixels - metrics.density * 210).toInt().coerceAtLeast(0)
+        layoutParams.y = (metrics.density * 40).toInt()
 
-        (getSystemService(WINDOW_SERVICE) as WindowManager).addView(binding.root, params)
+        windowManager.addView(binding.root, layoutParams)
         overlay = binding.root
+    }
+
+    private fun collapse() {
+        binding.panel.visibility = View.GONE
+        binding.bubble.visibility = View.VISIBLE
+    }
+
+    private fun expand() {
+        binding.bubble.visibility = View.GONE
+        binding.panel.visibility = View.VISIBLE
+    }
+
+    /** Make [view] drag the whole overlay; a touch that barely moves fires [onTap]. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun attachDrag(view: View, onTap: (() -> Unit)?) {
+        val slop = ViewConfiguration.get(this).scaledTouchSlop
+        var startX = 0
+        var startY = 0
+        var touchX = 0f
+        var touchY = 0f
+        var dragged = false
+        view.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = layoutParams.x
+                    startY = layoutParams.y
+                    touchX = event.rawX
+                    touchY = event.rawY
+                    dragged = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = (event.rawX - touchX).toInt()
+                    val dy = (event.rawY - touchY).toInt()
+                    if (abs(dx) > slop || abs(dy) > slop) dragged = true
+                    layoutParams.x = startX + dx
+                    layoutParams.y = startY + dy
+                    overlay?.let { windowManager.updateViewLayout(it, layoutParams) }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!dragged) onTap?.invoke()
+                    true
+                }
+                else -> false
+            }
+        }
     }
 
     private fun startForegroundCompat() {
@@ -86,12 +228,23 @@ class FloatingControlService : LifecycleService() {
     }
 
     override fun onDestroy() {
-        overlay?.let { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it) }
+        reader?.close()
+        reader = null
+        projection?.stop()
+        projection = null
+        overlay?.let { view -> runCatching { windowManager.removeView(view) } }
         overlay = null
+        statusView = null
         super.onDestroy()
     }
 
     companion object {
         private const val NOTIFICATION_ID = 1
+        private const val CAPTURE_INTERVAL_MS = 120L
+        private const val CAPTURE_SCALE = 0.5
+
+        const val EXTRA_RESULT_CODE = "com.pluck.app.extra.RESULT_CODE"
+        const val EXTRA_DATA = "com.pluck.app.extra.DATA"
+        const val EXTRA_MODE = "com.pluck.app.extra.MODE"
     }
 }

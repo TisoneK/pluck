@@ -1,24 +1,46 @@
 package com.pluck.app.ui.setup
 
+import android.app.Activity
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.android.material.snackbar.Snackbar
+import com.pluck.app.PluckApplication
 import com.pluck.app.R
 import com.pluck.app.card.CardRegistry
 import com.pluck.app.databinding.ActivitySetupBinding
+import com.pluck.app.ui.overlay.FloatingControlService
+import com.pluck.core.model.Mode
 import com.pluck.core.model.Rules
 
 /**
  * Setup screen (spec §9): pick a card, a mode and the rules, then start. The
  * rules are locked for the session once started (spec §5).
  *
- * Scaffold: shows the first card, the default rules and a mode selector in a
- * Material 3 layout. Wiring the pickers and launching
- * [com.pluck.app.ui.overlay.FloatingControlService] is the next step.
+ * Start now requests the one-time screen-capture consent and launches
+ * [FloatingControlService], which runs the first Eyes increment (live capture).
+ * Choosing the card/rules and wiring the Brain/Hands is the next step.
  */
 class SetupActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySetupBinding
+    private var pendingMode: Mode = Mode.WATCH_ONLY
+
+    private val projectionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val data = result.data
+        if (result.resultCode == Activity.RESULT_OK && data != null) {
+            startSession(result.resultCode, data)
+        } else {
+            Snackbar.make(binding.root, R.string.eyes_unavailable, Snackbar.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,11 +75,60 @@ class SetupActivity : AppCompatActivity() {
         // Watch-only is the safe default (no taps) until Live is wired up.
         binding.modeGroup.check(binding.modeWatch.id)
 
-        binding.startButton.setOnClickListener {
-            // TODO: gather the chosen card/mode/rules and start the session
-            //  (FloatingControlService). Live mode requires the accessibility
-            //  service enabled and the MediaProjection consent (spec §7, §11).
-            Snackbar.make(binding.root, R.string.setup_start_todo, Snackbar.LENGTH_LONG).show()
+        binding.startButton.setOnClickListener { onStartClicked() }
+
+        showLastCrashIfAny()
+    }
+
+    /** Debug aid: if the last run crashed, show the trace so it can be reported. */
+    private fun showLastCrashIfAny() {
+        val file = PluckApplication.crashFile(application)
+        if (!file.exists()) return
+        val text = runCatching { file.readText() }.getOrNull().orEmpty()
+        file.delete()
+        if (text.isBlank()) return
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Last crash")
+            .setMessage(text.take(1500))
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun selectedMode(): Mode = when (binding.modeGroup.checkedButtonId) {
+        binding.modeReplay.id -> Mode.REPLAY
+        binding.modeLive.id -> Mode.LIVE
+        else -> Mode.WATCH_ONLY
+    }
+
+    private fun onStartClicked() {
+        val mode = selectedMode()
+        if (mode == Mode.REPLAY) {
+            Snackbar.make(binding.root, R.string.setup_replay_todo, Snackbar.LENGTH_LONG).show()
+            return
         }
+        // The floating control draws over other apps and needs this grant first.
+        if (!Settings.canDrawOverlays(this)) {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName"),
+                ),
+            )
+            Snackbar.make(binding.root, R.string.setup_overlay_needed, Snackbar.LENGTH_LONG).show()
+            return
+        }
+        pendingMode = mode
+        val manager = getSystemService(MediaProjectionManager::class.java)
+        projectionLauncher.launch(manager.createScreenCaptureIntent())
+    }
+
+    private fun startSession(resultCode: Int, data: Intent) {
+        val intent = Intent(this, FloatingControlService::class.java).apply {
+            putExtra(FloatingControlService.EXTRA_RESULT_CODE, resultCode)
+            putExtra(FloatingControlService.EXTRA_DATA, data)
+            putExtra(FloatingControlService.EXTRA_MODE, pendingMode.name)
+        }
+        ContextCompat.startForegroundService(this, intent)
+        Snackbar.make(binding.root, R.string.setup_watching, Snackbar.LENGTH_LONG).show()
     }
 }

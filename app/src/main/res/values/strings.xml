@@ -34,6 +34,14 @@
 
     <!-- Floating control (spec §9) -->
     <string name="control_stop">Stop</string>
+    <string name="eyes_starting">Starting the Eyes…</string>
+    <string name="eyes_watching">Watching — %1$d×%2$d\n%3$d frames · %4$.1f fps</string>
+    <string name="eyes_unavailable">Screen capture unavailable</string>
+    <string name="overlay_hide">Hide</string>
+    <string name="overlay_show">Show Pluck</string>
+    <string name="setup_overlay_needed">Allow Pluck to draw over other apps, then tap Start again.</string>
+    <string name="setup_replay_todo">Replay needs saved frames — coming after the Eyes.</string>
+    <string name="setup_watching">Watching the screen. Use the floating control to stop.</string>
 
     <!-- History / Summary -->
     <string name="history_title">History</string>
