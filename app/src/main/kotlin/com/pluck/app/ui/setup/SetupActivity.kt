@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.snackbar.Snackbar
+import com.pluck.app.PluckApplication
 import com.pluck.app.R
 import com.pluck.app.card.CardRegistry
 import com.pluck.app.databinding.ActivitySetupBinding
@@ -75,6 +76,22 @@ class SetupActivity : AppCompatActivity() {
         binding.modeGroup.check(binding.modeWatch.id)
 
         binding.startButton.setOnClickListener { onStartClicked() }
+
+        showLastCrashIfAny()
+    }
+
+    /** Debug aid: if the last run crashed, show the trace so it can be reported. */
+    private fun showLastCrashIfAny() {
+        val file = PluckApplication.crashFile(application)
+        if (!file.exists()) return
+        val text = runCatching { file.readText() }.getOrNull().orEmpty()
+        file.delete()
+        if (text.isBlank()) return
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Last crash")
+            .setMessage(text.take(1500))
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun selectedMode(): Mode = when (binding.modeGroup.checkedButtonId) {
