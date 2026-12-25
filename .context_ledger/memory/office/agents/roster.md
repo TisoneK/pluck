@@ -61,6 +61,7 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
+| Baraka | OF01SS02 | claude-opus-4-8 | Eyes: session recording + export/share, overlay polish | Working | Resumed after clock-out — record/export features, iterating on owner feedback |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,
