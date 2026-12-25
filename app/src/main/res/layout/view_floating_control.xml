@@ -59,13 +59,32 @@
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/stopButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/control_stop"
-            app:cornerRadius="12dp" />
+            android:layout_marginTop="10dp"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/pauseButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_pause_24"
+                android:tint="?attr/colorOnSurfaceVariant"
+                android:contentDescription="@string/overlay_pause" />
+
+            <ImageButton
+                android:id="@+id/stopButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_stop_24"
+                android:tint="?attr/colorError"
+                android:contentDescription="@string/control_stop" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Collapsed bubble -->

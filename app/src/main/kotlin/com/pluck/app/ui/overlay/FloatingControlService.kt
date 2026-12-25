@@ -63,6 +63,9 @@ class FloatingControlService : LifecycleService() {
     private var captureHeight = 0
     private var modeName = "WATCH_ONLY"
 
+    @Volatile
+    private var paused = false
+
     private lateinit var windowManager: WindowManager
     private lateinit var binding: ViewFloatingControlBinding
 
@@ -129,6 +132,10 @@ class FloatingControlService : LifecycleService() {
             var frames = 0
             val startMs = SystemClock.elapsedRealtime()
             while (isActive) {
+                if (paused) {
+                    delay(CAPTURE_INTERVAL_MS)
+                    continue
+                }
                 val frame = try {
                     reader.capture()
                 } catch (e: Exception) {
@@ -160,6 +167,7 @@ class FloatingControlService : LifecycleService() {
         statusView = binding.status
 
         binding.stopButton.setOnClickListener { stopSelf() }
+        binding.pauseButton.setOnClickListener { togglePause() }
         binding.hideButton.setOnClickListener { collapse() }
         attachDrag(binding.dragHandle, onTap = null)
         attachDrag(binding.bubble) { expand() }
@@ -170,6 +178,18 @@ class FloatingControlService : LifecycleService() {
 
         windowManager.addView(binding.root, layoutParams)
         overlay = binding.root
+    }
+
+    private fun togglePause() {
+        paused = !paused
+        binding.pauseButton.setImageResource(
+            if (paused) R.drawable.ic_play_24 else R.drawable.ic_pause_24,
+        )
+        binding.pauseButton.contentDescription =
+            getString(if (paused) R.string.overlay_resume else R.string.overlay_pause)
+        if (paused) {
+            statusView?.text = getString(R.string.eyes_paused, recorder?.frameCount ?: 0)
+        }
     }
 
     private fun collapse() {

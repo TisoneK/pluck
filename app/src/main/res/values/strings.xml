@@ -37,6 +37,14 @@
     <string name="eyes_starting">Starting the Eyes…</string>
     <string name="eyes_watching">Watching — %1$d×%2$d\n%3$d frames · %4$.1f fps</string>
     <string name="eyes_recording">Recording — %1$d×%2$d\n%3$d frames saved · %4$.1f fps</string>
+    <string name="eyes_paused">Paused · %1$d frames saved</string>
+    <string name="overlay_pause">Pause</string>
+    <string name="overlay_resume">Resume</string>
+    <string name="export_last">Export last recording</string>
+    <string name="export_share_title">Share recording</string>
+    <string name="export_none">No recording to export yet</string>
+    <string name="export_preparing">Preparing recording…</string>
+    <string name="export_failed">Could not prepare the recording</string>
     <string name="eyes_unavailable">Screen capture unavailable</string>
     <string name="overlay_hide">Hide</string>
     <string name="overlay_show">Show Pluck</string>

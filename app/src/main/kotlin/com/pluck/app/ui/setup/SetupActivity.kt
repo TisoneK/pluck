@@ -9,14 +9,21 @@ import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import com.pluck.app.PluckApplication
 import com.pluck.app.R
 import com.pluck.app.card.CardRegistry
 import com.pluck.app.databinding.ActivitySetupBinding
+import com.pluck.app.record.zipDirectory
 import com.pluck.app.ui.overlay.FloatingControlService
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Rules
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Setup screen (spec §9): pick a card, a mode and the rules, then start. The
@@ -76,8 +83,49 @@ class SetupActivity : AppCompatActivity() {
         binding.modeGroup.check(binding.modeWatch.id)
 
         binding.startButton.setOnClickListener { onStartClicked() }
+        binding.exportButton.setOnClickListener { onExportClicked() }
 
         showLastCrashIfAny()
+    }
+
+    /**
+     * Zip the most recent session recording and hand it to the Android share
+     * sheet, so the frames can leave app-private storage (Drive, email, chat).
+     */
+    private fun onExportClicked() {
+        val latest = getExternalFilesDir("recordings")
+            ?.listFiles { f -> f.isDirectory && f.name.startsWith("session_") }
+            ?.maxByOrNull { it.name }
+        if (latest == null) {
+            Snackbar.make(binding.root, R.string.export_none, Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        Snackbar.make(binding.root, R.string.export_preparing, Snackbar.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val zip = withContext(Dispatchers.IO) {
+                runCatching {
+                    val shares = File(cacheDir, "shares").apply { mkdirs() }
+                    val out = File(shares, "${latest.name}.zip")
+                    zipDirectory(latest, out)
+                    out
+                }.getOrNull()
+            }
+            if (zip == null) {
+                Snackbar.make(binding.root, R.string.export_failed, Snackbar.LENGTH_SHORT).show()
+                return@launch
+            }
+            val uri = FileProvider.getUriForFile(
+                this@SetupActivity,
+                "$packageName.fileprovider",
+                zip,
+            )
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "application/zip"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(send, getString(R.string.export_share_title)))
+        }
     }
 
     /** Debug aid: if the last run crashed, show the trace so it can be reported. */

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Session recordings live here; zipped copies for sharing go to the cache. -->
+    <external-files-path name="recordings" path="recordings/" />
+    <cache-path name="shares" path="shares/" />
+</paths>
