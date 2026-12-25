@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light color roles (Material 3). Emerald primary, gold tertiary for wins. -->
+<resources>
+    <color name="md_primary">#1E6F50</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#A8F2CD</color>
+    <color name="md_on_primary_container">#00210F</color>
+
+    <color name="md_secondary">#4C6358</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#CEE9DA</color>
+    <color name="md_on_secondary_container">#082019</color>
+
+    <color name="md_tertiary">#8A5A00</color>
+    <color name="md_on_tertiary">#FFFFFF</color>
+    <color name="md_tertiary_container">#FFDDB0</color>
+    <color name="md_on_tertiary_container">#2C1700</color>
+
+    <color name="md_error">#BA1A1A</color>
+    <color name="md_on_error">#FFFFFF</color>
+
+    <color name="md_background">#F6FBF6</color>
+    <color name="md_on_background">#181D1A</color>
+    <color name="md_surface">#F6FBF6</color>
+    <color name="md_on_surface">#181D1A</color>
+    <color name="md_surface_variant">#DBE5DD</color>
+    <color name="md_on_surface_variant">#404943</color>
+    <color name="md_surface_container">#ECF3EC</color>
+    <color name="md_surface_container_high">#E6EEE7</color>
+    <color name="md_outline">#707973</color>
+    <color name="md_outline_variant">#BFC9C0</color>
+</resources>
