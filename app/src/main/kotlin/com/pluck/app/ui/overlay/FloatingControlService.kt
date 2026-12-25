@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -109,7 +110,11 @@ class FloatingControlService : LifecycleService() {
     }
 
     private fun showOverlay() {
-        val binding = ViewFloatingControlBinding.inflate(LayoutInflater.from(this))
+        // Material components (the Stop button) need a Material theme on the
+        // inflating context; a Service doesn't carry the app theme like an
+        // Activity, so wrap it explicitly.
+        val themed = ContextThemeWrapper(this, R.style.Theme_Pluck)
+        val binding = ViewFloatingControlBinding.inflate(LayoutInflater.from(themed))
         binding.status.text = getString(R.string.eyes_starting)
         binding.stopButton.setOnClickListener { stopSelf() }
         statusView = binding.status
