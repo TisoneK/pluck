@@ -30,6 +30,7 @@ import com.pluck.app.R
 import com.pluck.app.databinding.ViewFloatingControlBinding
 import com.pluck.app.eyes.MediaProjectionScreenReader
 import com.pluck.app.record.SessionRecorder
+import com.pluck.app.ui.summary.SummaryActivity
 import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
@@ -166,7 +167,7 @@ class FloatingControlService : LifecycleService() {
         binding.status.text = getString(R.string.eyes_starting)
         statusView = binding.status
 
-        binding.stopButton.setOnClickListener { stopSelf() }
+        binding.stopButton.setOnClickListener { finishSession() }
         binding.pauseButton.setOnClickListener { togglePause() }
         binding.hideButton.setOnClickListener { collapse() }
         attachDrag(binding.dragHandle, onTap = null)
@@ -178,6 +179,20 @@ class FloatingControlService : LifecycleService() {
 
         windowManager.addView(binding.root, layoutParams)
         overlay = binding.root
+    }
+
+    /** Stop the session and open the end-of-session summary (spec §9). */
+    private fun finishSession() {
+        val intent = Intent(this, SummaryActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra(SummaryActivity.EXTRA_DIR, recorder?.directory?.absolutePath)
+            putExtra(SummaryActivity.EXTRA_FRAMES, recorder?.frameCount ?: 0)
+            putExtra(SummaryActivity.EXTRA_MODE, modeName)
+            putExtra(SummaryActivity.EXTRA_STARTED, startedAtMs)
+            putExtra(SummaryActivity.EXTRA_STOPPED, System.currentTimeMillis())
+        }
+        runCatching { startActivity(intent) }
+        stopSelf()
     }
 
     private fun togglePause() {
