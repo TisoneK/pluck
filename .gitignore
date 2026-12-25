@@ -1,0 +1,35 @@
+# --- Gradle ---
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# --- Android ---
+# Local SDK location (machine-specific — never commit).
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+output.json
+
+# --- Kotlin / JVM ---
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# --- IDE ---
+.idea/
+*.iml
+.kotlin/
+.DS_Store
+
+# --- Pluck runtime artifacts ---
+# Failure screenshots stay on the device, never in the repo (spec §10).
+# Exported logbooks are user data, not source.
+*.pluck-export
+/replay-captures/*.local/
+
+# NOTE: .context_ledger/ is tracked on purpose — it is the engineering
+# protocol and project memory. Secrets inside it are self-gitignored by
+# .context_ledger/memory/secrets/.gitignore. Do not add .context_ledger here.

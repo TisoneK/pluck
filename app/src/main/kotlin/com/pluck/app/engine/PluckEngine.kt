@@ -1,0 +1,188 @@
+package com.pluck.app.engine
+
+import com.pluck.app.card.CardBinding
+import com.pluck.app.eyes.ScreenReader
+import com.pluck.app.hands.Hands
+import com.pluck.core.brain.Brain
+import com.pluck.core.brain.EnvironmentSignals
+import com.pluck.core.brain.SessionTracker
+import com.pluck.core.logbook.Logbook
+import com.pluck.core.logbook.RoundRecord
+import com.pluck.core.logbook.SessionRecord
+import com.pluck.core.model.Decision
+import com.pluck.core.model.GameState
+import com.pluck.core.model.Mode
+import com.pluck.core.model.Money
+import com.pluck.core.model.RoundResult
+import com.pluck.core.model.ScreenKind
+import com.pluck.core.model.StopReason
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+
+/**
+ * Runs one Pluck session (spec §7): read the screen, ask the Brain, act, log,
+ * check the rules, repeat — until a stop condition (spec §8). The Brain decides
+ * the same way in every [Mode]; only Live actually taps (spec §6).
+ *
+ * The engine owns the parts the pure Brain cannot: confirming taps had an
+ * effect, detecting round resolution, and writing the logbook.
+ */
+class PluckEngine(
+    private val mode: Mode,
+    private val rules: com.pluck.core.model.Rules,
+    private val binding: CardBinding,
+    private val screenReader: ScreenReader,
+    private val hands: Hands,
+    private val logbook: Logbook,
+    private val brain: Brain = Brain(),
+    private val listener: EngineListener = EngineListener.NONE,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val signals: () -> EnvironmentSignals = { EnvironmentSignals() },
+    private val pollDelayMillis: Long = 300,
+) {
+    init {
+        require(mode != Mode.LIVE || binding.card.status.liveAllowed) {
+            "Card '${binding.card.name}' is ${binding.card.status}, not cleared for LIVE play (spec §6, §11)"
+        }
+    }
+
+    suspend fun run(): EngineOutcome {
+        val startedAt = clock()
+        val sessionId = logbook.startSession(
+            SessionRecord(
+                sessionId = "",
+                startedAtMillis = startedAt,
+                endedAtMillis = null,
+                cardName = binding.card.name,
+                mode = mode,
+                roundsPlayed = 0,
+                profit = Money.ZERO,
+                stopReason = null,
+            ),
+        )
+        listener.onSessionStarted(sessionId)
+
+        val tracker = SessionTracker(
+            rules,
+            startingDailyProfit = logbook.dailyProfit(startOfLocalDay(startedAt)),
+        )
+
+        var roundInFlight = false
+        var balanceAtRoundStart: Money? = null
+        var lastPickedColumn: Int? = null
+
+        while (currentCoroutineContext().isActive) {
+            val frame = screenReader.capture()
+            if (frame == null) {
+                // Replay: no more frames is a clean finish. Live/Watch: nothing
+                // to read is an interruption (spec §8).
+                return if (mode == Mode.REPLAY) {
+                    finish(sessionId, tracker)
+                } else {
+                    stop(sessionId, tracker, StopReason.INTERRUPTED)
+                }
+            }
+
+            val state = binding.recognizer.recognize(frame)
+
+            // Record a resolved round once, on the transition to a result screen.
+            if (roundInFlight && state.screen.isResolved()) {
+                recordResolution(sessionId, tracker, state, balanceAtRoundStart, lastPickedColumn)
+                roundInFlight = false
+            }
+
+            val decision = brain.decide(state, tracker.view(), rules, binding.card, signals())
+            listener.onDecision(state, decision)
+
+            when (decision) {
+                is Decision.Stop -> return stop(sessionId, tracker, decision.reason)
+
+                Decision.Wait -> delay(pollDelayMillis)
+
+                Decision.StartRound -> {
+                    balanceAtRoundStart = state.balance
+                    lastPickedColumn = null
+                    roundInFlight = true
+                    if (!act(decision, state)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
+                }
+
+                is Decision.PickTile -> {
+                    lastPickedColumn = decision.column
+                    roundInFlight = true
+                    if (!act(decision, state)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
+                }
+
+                Decision.CashOut ->
+                    if (!act(decision, state)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
+            }
+        }
+
+        // The scope was cancelled (e.g. the stop button tore it down).
+        return stop(sessionId, tracker, StopReason.STOP_PRESSED)
+    }
+
+    /**
+     * Dispatch the tap for a decision and confirm it had an effect. In Watch-only
+     * and Replay no tap is sent (spec §6); returns true. In Live, a tap that is
+     * not dispatched, or has no visible effect in time, returns false so the
+     * caller stops with [StopReason.TAP_NO_EFFECT] — never tap twice (spec §8).
+     */
+    private suspend fun act(decision: Decision, state: GameState): Boolean {
+        if (!mode.tapsAllowed) return true
+        val tap = binding.tapPlan.tapFor(decision, state) ?: return true
+        if (!hands.tap(tap)) return false
+        // TODO (bring-up, spec §11): poll capture()->recognize() until the state
+        //  changes or a timeout elapses, and return false on timeout. Live play
+        //  stays gated by the card-status guard until this is implemented.
+        return true
+    }
+
+    private suspend fun recordResolution(
+        sessionId: String,
+        tracker: SessionTracker,
+        state: GameState,
+        balanceBefore: Money?,
+        pickedColumn: Int?,
+    ) {
+        val won = state.screen == ScreenKind.REVEALED_WIN || state.lastResult == RoundResult.WIN
+        val multiplier = binding.card.multiplierForRow(rules.cashOutRow)
+        if (won) {
+            tracker.recordWin(rules.stake.times(multiplier ?: 1.0))
+        } else {
+            tracker.recordLoss()
+        }
+        val record = RoundRecord(
+            sessionId = sessionId,
+            timestampMillis = clock(),
+            cardName = binding.card.name,
+            mode = mode,
+            stake = rules.stake,
+            tilePicked = pickedColumn,
+            cashOutMultiplier = if (won) multiplier else null,
+            result = if (won) RoundResult.WIN else RoundResult.LOSS,
+            balanceBefore = balanceBefore,
+            balanceAfter = state.balance,
+        )
+        logbook.recordRound(record)
+        listener.onRoundRecorded(record)
+    }
+
+    private suspend fun stop(sessionId: String, tracker: SessionTracker, reason: StopReason): EngineOutcome {
+        logbook.endSession(sessionId, clock(), tracker.sessionProfit, reason)
+        screenReader.close()
+        val outcome = EngineOutcome.Stopped(reason)
+        listener.onStopped(outcome)
+        return outcome
+    }
+
+    private suspend fun finish(sessionId: String, tracker: SessionTracker): EngineOutcome {
+        logbook.endSession(sessionId, clock(), tracker.sessionProfit, reason = null)
+        screenReader.close()
+        listener.onStopped(EngineOutcome.Finished)
+        return EngineOutcome.Finished
+    }
+
+    private fun ScreenKind.isResolved(): Boolean =
+        this == ScreenKind.REVEALED_WIN || this == ScreenKind.REVEALED_LOSS
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pluck</string>
+    <string name="tagline">Pick one, get out.</string>
+    <string name="sign_off">peace-out</string>
+
+    <string name="accessibility_service_label">Pluck Hands</string>
+    <string name="accessibility_service_description">Lets Pluck tap the game within the rules you set. Only active during a Live session.</string>
+
+    <!-- Setup -->
+    <string name="setup_title">Setup</string>
+    <string name="setup_card">Game card</string>
+    <string name="setup_mode">Mode</string>
+    <string name="setup_rules">Rules</string>
+    <string name="start">Start</string>
+
+    <!-- Floating control (spec §9) -->
+    <string name="control_stop">Stop</string>
+
+    <!-- History / Summary -->
+    <string name="history_title">History</string>
+    <string name="summary_title">Summary</string>
+</resources>
