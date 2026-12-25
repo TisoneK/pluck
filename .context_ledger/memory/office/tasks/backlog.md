@@ -71,6 +71,7 @@ Full spec: `.context_ledger/core/schemas/ledger-schema.md` →
 | ID | Summary |
 |----|---------|
 | B-2026-12-25-2 | Add a copy-to-clipboard icon and/or export to the cash/logbook view (History/Summary) so session results can be copied or exported off the phone. |
+| B-2026-12-25-3 | Deduplicate recorded frames: save ~1/sec, then drop near-identical adjacent frames (fast hash / pixel-diff) so a still screen collapses to a few keyframes and action is kept. Refinement to record/SessionRecorder. |
 
 ### Low Priority
 

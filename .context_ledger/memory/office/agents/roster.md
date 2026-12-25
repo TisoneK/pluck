@@ -61,7 +61,6 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
-| Baraka | OF01SS02 | claude-opus-4-8 | Add CI to build the debug APK (owner will sideload to test) | Working | Session 2 resumed after clock-out — CI build |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,
