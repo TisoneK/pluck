@@ -64,7 +64,6 @@ Full spec: `.context_ledger/core/schemas/ledger-schema.md` →
 
 | ID | Summary |
 |----|---------|
-| B-2026-12-25-4 | Update the Apple of Fortune card model (core CardRegistry/Card) to the real LineBet board: 5 columns × 8 rows, multipliers 1.93, 2.41, 4.02, 6.71, 11.18, 27.97, 69.93, 349.68 (bottom→top). Current model has 3 rows / wrong multipliers; fix before wiring recognition. Verified from a real session recording (2026-12-25). |
 
 ### Medium Priority
 
