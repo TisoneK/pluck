@@ -64,11 +64,13 @@ Full spec: `.context_ledger/core/schemas/ledger-schema.md` →
 
 | ID | Summary |
 |----|---------|
+| B-2026-12-25-1 | Show an end-of-session Summary when a session stops (why it stopped + result), per spec §9 — right now stopping the service just closes with nothing shown. |
 
 ### Medium Priority
 
 | ID | Summary |
 |----|---------|
+| B-2026-12-25-2 | Add a copy-to-clipboard icon and/or export to the cash/logbook view (History/Summary) so session results can be copied or exported off the phone. |
 
 ### Low Priority
 
