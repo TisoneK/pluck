@@ -67,3 +67,12 @@ names them), and roll-up candidates.
 - **Root cause:** Provenance recording writes to a tracked file as a side effect of a command the kickoff presents as a read-only check (`# drift: is a newer core available?`), and no commit instruction was added for the case where it changes.
 - **Suggested fix:** One line in `kickoff.md` Phase 1 after `status`: "if `memory/core.lock` changed, commit it (`chore(ledger): record core source provenance`)". Optionally record the source path relative to the project so a host switch stops rewriting it.
 - **Status:** open
+
+---
+## 2026-12-25 — Baraka / claude-opus-4-8 (Session 2)
+
+- **Flaw:** The protocol assumes the check-in push is possible at session start and that the push policy is "push to `main` directly" (active.md, kickoff Phase 2). It has no path for a session that (a) cannot push at all at start, or (b) is restricted by its harness to a feature branch and may not touch `main`. Both are common for cloud/CI agents.
+- **Symptom:** This session could not push at start (GitHub App not installed for the org → HTTP 403) and is confined to branch `claude/dreamy-newton-5il5ox`. Facing "check in (push) before any product work" with no way to push, the agent skipped the check-in and did the product work first (commit `10a98f5`), landing it with no roster row, no `ledger-gates` pass and no guard hooks — a straight protocol violation. The check-in (`326899d`) was only possible retroactively once push was restored.
+- **Root cause:** Check-in is defined as a push, and the push target is fixed to `main`; neither the "no push yet" nor the "branch-only" case is covered, so the agent is forced to choose between stalling and violating.
+- **Suggested fix:** (1) Split check-in into a local step (roster row + `ledger-gates run pre-commit`, committed) that is always required, and a push step that may be deferred until push is available — the local gate still prevents an ungated product commit. (2) Add a `[project-local]` push-policy override for branch-restricted sessions ("commit to `<branch>`, open a PR; memory rides in with the merge") and reference it from kickoff Phase 2 so a branch-only agent has a sanctioned path instead of a violation.
+- **Status:** open

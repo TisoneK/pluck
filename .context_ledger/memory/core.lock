@@ -2,12 +2,12 @@
 # Do not edit by hand. If core fails verify, `ledger-sync rollback`
 # restores the version recorded here from git history.
 version=2.5.2
-verified=2026-12-23
+verified=2026-12-25
 source_kind=upstream
 source_state=in-sync
 source_url=https://github.com/TisoneK/context-ledger.git
-source_path=/home/z/my-project/context-ledger
+source_path=
 source_ref=main
 source_commit=5eeabfea396a691e828116c51c2efb6335c3eac0
 source_version=2.5.2
-source_checked=2026-12-23
+source_checked=2026-12-25
