@@ -41,6 +41,11 @@
             android:name=".ui.summary.SummaryActivity"
             android:exported="false" />
 
+        <!-- Replay: run the Brain over a saved recording, no screen capture or taps (spec §6). -->
+        <activity
+            android:name=".ui.replay.ReplayActivity"
+            android:exported="false" />
+
         <!-- Hands: performs taps via the accessibility gesture API. -->
         <service
             android:name=".hands.PluckAccessibilityService"

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import com.google.android.material.snackbar.Snackbar
 import com.pluck.app.PluckApplication
@@ -19,6 +20,7 @@ import com.pluck.app.record.RecordingExport
 import com.pluck.app.record.exportRecording
 import com.pluck.app.settings.PluckPrefs
 import com.pluck.app.ui.overlay.FloatingControlService
+import com.pluck.app.ui.replay.ReplayActivity
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Rules
 
@@ -148,10 +150,47 @@ class SetupActivity : com.pluck.app.ui.ThemedActivity() {
         return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
     }
 
+    /**
+     * Replay runs the Brain over a saved Watch recording — no screen capture,
+     * no taps. Uses the most recent recording, or lets the owner pick when more
+     * than one is stored; nudges them to Watch first if there are none.
+     */
+    private fun launchReplay() {
+        val sessions = RecordingExport.sessions(this)
+        when {
+            sessions.isEmpty() ->
+                Snackbar.make(binding.root, R.string.replay_none, Snackbar.LENGTH_LONG).show()
+            sessions.size == 1 -> openReplay(sessions.first())
+            else -> {
+                // RecordingExport.sessions() is oldest-first; show newest first.
+                val ordered = sessions.reversed()
+                val labels = ordered.map(::recordingLabel).toTypedArray()
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.replay_pick_title)
+                    .setItems(labels) { _, which -> openReplay(ordered[which]) }
+                    .show()
+            }
+        }
+    }
+
+    private fun openReplay(dir: java.io.File) {
+        startActivity(
+            Intent(this, ReplayActivity::class.java)
+                .putExtra(ReplayActivity.EXTRA_DIR, dir.absolutePath),
+        )
+    }
+
+    private fun recordingLabel(dir: java.io.File): String {
+        val ms = dir.name.removePrefix("session_").toLongOrNull() ?: return dir.name
+        return java.text.DateFormat
+            .getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+            .format(java.util.Date(ms))
+    }
+
     private fun onStartClicked() {
         val mode = selectedMode()
         if (mode == Mode.REPLAY) {
-            Snackbar.make(binding.root, R.string.setup_replay_todo, Snackbar.LENGTH_LONG).show()
+            launchReplay()
             return
         }
         // The floating control draws over other apps and needs this grant first.

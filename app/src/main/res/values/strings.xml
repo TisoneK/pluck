@@ -137,6 +137,30 @@
     <string name="setup_overlay_needed">Allow Pluck to draw over other apps, then tap Start again.</string>
     <string name="setup_accessibility_needed">Live needs Pluck\'s accessibility service. Enable it in the list, then tap Start again.</string>
     <string name="setup_replay_todo">Replay needs saved frames — coming after the Eyes.</string>
+
+    <!-- Replay -->
+    <string name="replay_title">Replay</string>
+    <string name="replay_none">No recording yet — run a Watch session first.</string>
+    <string name="replay_pick_title">Choose a recording</string>
+    <string name="replay_empty">This recording has no frames.</string>
+    <string name="replay_recorded">Recorded %1$s</string>
+    <string name="replay_counter">%1$d / %2$d</string>
+    <string name="replay_pause">Pause</string>
+    <string name="replay_resume">Resume</string>
+    <string name="replay_reading">Reading…</string>
+    <string name="replay_finished">Replay finished</string>
+    <string name="replay_stopped">Would stop: %1$s</string>
+    <string name="replay_waiting">Waiting for a stable read</string>
+    <string name="replay_would_start">Would start the round</string>
+    <string name="replay_would_pick">Would pick tile %1$d</string>
+    <string name="replay_would_cashout">Would cash out</string>
+    <string name="replay_would_stop">Would stop: %1$s</string>
+    <string name="replay_state_ready">Ready</string>
+    <string name="replay_state_picking">Picking</string>
+    <string name="replay_state_win">Win</string>
+    <string name="replay_state_loss">Loss</string>
+    <string name="replay_state_interrupted">Interrupted</string>
+    <string name="replay_state_unknown">Unknown screen</string>
     <string name="setup_watching">Watching the screen. Use the floating control to stop.</string>
 
     <!-- History / Summary -->

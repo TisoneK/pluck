@@ -9,16 +9,25 @@ import java.io.File
  * checks run with no app and no money (spec §12).
  *
  * Frames are served one per [capture]; when the list is exhausted it returns
- * null so the engine ends cleanly.
+ * null so the engine ends cleanly. [onFrame] reports each served frame (1-based
+ * index, total, file) so a UI can show it as it is processed.
  */
-class ReplayScreenReader(private val frameFiles: List<File>) : ScreenReader {
+class ReplayScreenReader(
+    private val frameFiles: List<File>,
+    private val onFrame: ((index: Int, total: Int, file: File) -> Unit)? = null,
+) : ScreenReader {
 
     private var index = 0
 
+    /** Total frames in this recording. */
+    val total: Int get() = frameFiles.size
+
     override suspend fun capture(): Frame? {
         if (index >= frameFiles.size) return null
-        val file = frameFiles[index++]
+        val file = frameFiles[index]
+        index++
         val bitmap = BitmapFactory.decodeFile(file.absolutePath) ?: return null
+        onFrame?.invoke(index, frameFiles.size, file)
         return Frame(bitmap = bitmap, timestampMillis = file.lastModified())
     }
 }
