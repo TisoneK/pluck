@@ -20,8 +20,6 @@ object AppleOfFortuneReader {
     // money amount.
     private const val LABEL_COLUMN_RIGHT = 0.28
 
-    private const val UNALIGNED_CONFIDENCE = 0.4
-
     fun interpret(
         board: BoardReading,
         boxes: List<TextBox>,
@@ -60,19 +58,14 @@ object AppleOfFortuneReader {
             readCashOuts = readCashOuts,
         )
 
-        // On a screen we may act on (ready/picking), a ladder that was read but
-        // does not align to the card is a suspect read: lower the confidence so
-        // the loop re-reads (clarify) instead of acting on a one-frame OCR glitch;
-        // a persistent miss then stops at the confirm gate (ADR-1). Result screens
-        // keep their confidence — there we only record the outcome, and the ladder
-        // is dimmed and not needed.
-        val actionable = board.screen == ScreenKind.READY || board.screen == ScreenKind.PICKING
-        val ladderTrustworthy = alignment == null || alignment is Alignment.Aligned
-        val confidence =
-            if (!actionable || ladderTrustworthy) board.confidence
-            else minOf(board.confidence, UNALIGNED_CONFIDENCE)
-
-        return ParsedScreen(state, confidence)
+        // Confidence reflects how sure we are of the *screen* (the classifier's
+        // job), so a well-recognised screen always confirms and is shown. A
+        // ladder that does not align to the card is NOT a reason to distrust the
+        // whole read: it is reported as-read in readCashOuts, and the card's §4
+        // verify flags any mismatch at the point an action would use it (ADR-1).
+        // Tying screen confidence to ladder alignment previously sank real
+        // READY/PICKING reads below the confirm gate, so nothing was ever shown.
+        return ParsedScreen(state, board.confidence)
     }
 
     private fun readCashOutsFor(ladder: LadderReading, alignment: Alignment?): List<CashOut>? =

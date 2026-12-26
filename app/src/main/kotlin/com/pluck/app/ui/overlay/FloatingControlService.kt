@@ -21,10 +21,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
-import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.color.MaterialColors
@@ -69,7 +67,6 @@ import kotlinx.coroutines.launch
 class FloatingControlService : LifecycleService() {
 
     private var overlay: View? = null
-    private var statusView: TextView? = null
 
     private var projection: MediaProjection? = null
     private var reader: MediaProjectionScreenReader? = null
@@ -122,7 +119,7 @@ class FloatingControlService : LifecycleService() {
     private fun startCapture(resultCode: Int, data: Intent) {
         val manager = getSystemService(MediaProjectionManager::class.java)
         val projection = manager.getMediaProjection(resultCode, data) ?: run {
-            statusView?.text = getString(R.string.eyes_unavailable)
+            renderState(getString(R.string.eyes_unavailable), MaterialR.attr.colorError)
             return
         }
         projection.registerCallback(object : MediaProjection.Callback() {
@@ -206,62 +203,57 @@ class FloatingControlService : LifecycleService() {
         }
     }
 
-    /** Fill the live readout panel (main thread): what the Eyes see and the would-be move. */
+    /**
+     * Fill the live readout (main thread): one status line (dot + state word),
+     * the balance/row stats, and the would-be move — shown only when there is
+     * an actual move to make.
+     */
     private fun showReadout(state: GameState, decision: Decision) {
-        setCaptureLine(getString(R.string.readout_recording), recording = true)
-        binding.stateChip.text = screenLabel(state.screen)
-        tintChip(state.screen)
-        binding.balanceValue.text = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: "—"
+        renderState(screenLabel(state.screen), dotAttr(state.screen))
+        binding.balanceValue.text = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: DASH
         binding.rowValue.text = state.rowsClimbed.toString()
-        binding.ladderValue.text = getString(R.string.readout_ladder, state.readCashOuts?.size ?: 0)
-        binding.moveText.text = describe(decision)
-    }
-
-    /** Colour the screen chip by outcome: gold for a win, red for a loss, else neutral. */
-    private fun tintChip(screen: ScreenKind) {
-        val (bgAttr, fgAttr) = when (screen) {
-            ScreenKind.REVEALED_WIN ->
-                MaterialR.attr.colorTertiaryContainer to MaterialR.attr.colorOnTertiaryContainer
-            ScreenKind.REVEALED_LOSS ->
-                MaterialR.attr.colorErrorContainer to MaterialR.attr.colorOnErrorContainer
-            else ->
-                MaterialR.attr.colorPrimaryContainer to MaterialR.attr.colorOnPrimaryContainer
+        val move = moveText(decision)
+        if (move == null) {
+            binding.moveStrip.visibility = View.GONE
+        } else {
+            binding.moveText.text = move
+            binding.moveStrip.visibility = View.VISIBLE
         }
-        binding.stateChip.backgroundTintList =
-            ColorStateList.valueOf(MaterialColors.getColor(binding.stateChip, bgAttr))
-        binding.stateChip.setTextColor(MaterialColors.getColor(binding.stateChip, fgAttr))
     }
 
     /**
      * No game to read right now (unknown screen, mismatch, interruption, or the
-     * user paused): show a calm, neutral "Paused" state rather than scary stop
-     * text. The loop keeps observing and resumes on the next good read.
+     * user paused): a calm, neutral "Paused" — not scary stop text. The loop
+     * keeps observing and resumes on the next good read.
      */
     private fun showPaused() {
-        setCaptureLine(getString(R.string.readout_paused_status), recording = false)
-        binding.stateChip.text = getString(R.string.screen_paused)
-        binding.stateChip.backgroundTintList =
-            ColorStateList.valueOf(MaterialColors.getColor(binding.stateChip, MaterialR.attr.colorSurfaceVariant))
-        binding.stateChip.setTextColor(MaterialColors.getColor(binding.stateChip, MaterialR.attr.colorOnSurfaceVariant))
+        renderState(getString(R.string.screen_paused), MaterialR.attr.colorOutline)
         binding.balanceValue.text = DASH
         binding.rowValue.text = DASH
-        binding.ladderValue.text = getString(R.string.readout_paused_note)
-        binding.moveText.text = getString(R.string.readout_paused_waiting)
+        binding.moveStrip.visibility = View.GONE
     }
 
-    /** The small line under the header: a red dot + "Recording…" while live, plain "Paused" otherwise. */
-    private fun setCaptureLine(text: String, recording: Boolean) {
-        binding.status.text = text
-        binding.status.setCompoundDrawablesRelativeWithIntrinsicBounds(
-            if (recording) R.drawable.ic_rec_dot else 0, 0, 0, 0,
-        )
-        binding.status.compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
-        if (recording) {
-            TextViewCompat.setCompoundDrawableTintList(
-                binding.status,
-                ColorStateList.valueOf(MaterialColors.getColor(binding.status, MaterialR.attr.colorError)),
-            )
-        }
+    /** Set the single status line: the state word and the dot's colour. */
+    private fun renderState(text: String, dotColorAttr: Int) {
+        binding.stateText.text = text
+        binding.stateDot.imageTintList =
+            ColorStateList.valueOf(MaterialColors.getColor(binding.stateDot, dotColorAttr))
+    }
+
+    /** The status dot's colour: gold for a win, red for a loss, else emerald (reading). */
+    private fun dotAttr(screen: ScreenKind): Int = when (screen) {
+        ScreenKind.REVEALED_WIN -> MaterialR.attr.colorTertiary
+        ScreenKind.REVEALED_LOSS -> MaterialR.attr.colorError
+        else -> MaterialR.attr.colorPrimary
+    }
+
+    /** The would-be move as text, or null when there is nothing to tap (wait / stop). */
+    private fun moveText(decision: Decision): String? = when (decision) {
+        Decision.StartRound -> getString(R.string.readout_would_start)
+        is Decision.PickTile ->
+            getString(R.string.readout_would_pick, decision.column?.plus(1)?.toString() ?: "?")
+        Decision.CashOut -> getString(R.string.readout_would_cashout)
+        Decision.Wait, is Decision.Stop -> null
     }
 
     private fun screenLabel(screen: ScreenKind): String = getString(
@@ -275,16 +267,6 @@ class FloatingControlService : LifecycleService() {
         },
     )
 
-    private fun describe(decision: Decision): String = when (decision) {
-        Decision.StartRound -> getString(R.string.readout_would_start)
-        is Decision.PickTile ->
-            getString(R.string.readout_would_pick, decision.column?.plus(1)?.toString() ?: "?")
-        Decision.CashOut -> getString(R.string.readout_would_cashout)
-        Decision.Wait -> getString(R.string.readout_would_wait)
-        is Decision.Stop ->
-            getString(R.string.readout_would_stop, decision.reason.name.lowercase().replace('_', ' '))
-    }
-
     private fun showOverlay() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         // Material components (the Stop button) need a Material theme on the
@@ -292,13 +274,14 @@ class FloatingControlService : LifecycleService() {
         // Activity, so wrap it explicitly.
         val themed = ContextThemeWrapper(this, R.style.Theme_Pluck)
         binding = ViewFloatingControlBinding.inflate(LayoutInflater.from(themed))
-        binding.status.text = getString(R.string.eyes_starting)
-        statusView = binding.status
+        renderState(getString(R.string.eyes_starting), MaterialR.attr.colorOutline)
 
         binding.stopButton.setOnClickListener { finishSession() }
         binding.pauseButton.setOnClickListener { togglePause() }
         binding.hideButton.setOnClickListener { collapse() }
-        attachDrag(binding.dragHandle, onTap = null)
+        // The whole card is the drag surface; the buttons (clickable children)
+        // consume their own touches, so dragging anywhere else moves the card.
+        attachDrag(binding.panel, onTap = null)
         attachDrag(binding.bubble) { expand() }
 
         val metrics = resources.displayMetrics
@@ -330,10 +313,7 @@ class FloatingControlService : LifecycleService() {
         )
         binding.pauseButton.contentDescription =
             getString(if (paused) R.string.overlay_resume else R.string.overlay_pause)
-        if (paused) {
-            showPaused()
-            binding.status.text = getString(R.string.eyes_paused, recorder?.frameCount ?: 0)
-        }
+        if (paused) showPaused()
     }
 
     private fun collapse() {
@@ -440,7 +420,6 @@ class FloatingControlService : LifecycleService() {
         projection = null
         overlay?.let { view -> runCatching { windowManager.removeView(view) } }
         overlay = null
-        statusView = null
         super.onDestroy()
     }
 

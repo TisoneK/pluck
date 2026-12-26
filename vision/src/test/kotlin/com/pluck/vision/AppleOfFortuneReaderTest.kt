@@ -5,7 +5,6 @@ import com.pluck.core.model.Money
 import com.pluck.core.model.ScreenKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppleOfFortuneReaderTest {
@@ -61,12 +60,18 @@ class AppleOfFortuneReaderTest {
         assertEquals(0, parsed.state.rowsClimbed) // never guessed from a default stake
     }
 
-    @Test fun unaligned_ladder_on_a_play_screen_lowers_confidence() {
+    @Test fun unaligned_ladder_on_a_play_screen_still_reads_the_screen() {
         val boxes = labelColumn(listOf(1.50, 2.00, 3.00)) // not a slice of the card ladder
         val parsed = AppleOfFortuneReader.interpret(
             BoardReading(ScreenKind.PICKING, 0.9), boxes, cardCashOuts,
         )
-        assertTrue("confidence ${parsed.confidence}", parsed.confidence <= 0.4)
+        // A ladder that does not align to the card must NOT sink the screen read
+        // below the confirm gate — the screen is still PICKING at the classifier's
+        // confidence, and the misaligned ladder is reported as-read for verify (§4).
+        assertEquals(ScreenKind.PICKING, parsed.state.screen)
+        assertEquals(0.9, parsed.confidence, 1e-9)
+        assertEquals(3, parsed.state.readCashOuts?.size)
+        assertEquals(CashOut(1, 1.50), parsed.state.readCashOuts?.first())
     }
 
     @Test fun unaligned_ladder_on_a_result_screen_keeps_confidence() {
