@@ -38,6 +38,7 @@ import com.pluck.app.engine.PluckEngine
 import com.pluck.app.eyes.MediaProjectionScreenReader
 import com.pluck.app.eyes.RecognizingEyes
 import com.pluck.app.eyes.ScreenReader
+import com.pluck.app.hands.AccessibilityHands
 import com.pluck.app.hands.NoOpHands
 import com.pluck.app.logbook.InMemoryLogbook
 import com.pluck.app.record.SessionRecorder
@@ -211,20 +212,28 @@ class FloatingControlService : LifecycleService() {
             }
         }
 
+        val mode = runCatching { Mode.valueOf(modeName) }.getOrDefault(Mode.WATCH_ONLY)
+        // Live taps go through the accessibility service; every other mode never taps.
+        val hands = if (mode == Mode.LIVE) AccessibilityHands() else NoOpHands
+
         lifecycleScope.launch(Dispatchers.Default) {
             while (isActive) {
                 val engine = PluckEngine(
-                    mode = Mode.WATCH_ONLY,
+                    mode = mode,
                     rules = Rules.APPLE_OF_FORTUNE_DEFAULTS,
                     binding = cardBinding,
                     eyes = eyes,
-                    hands = NoOpHands,
+                    hands = hands,
                     logbook = InMemoryLogbook(),
                     listener = listener,
                     pollDelayMillis = READ_INTERVAL_MS,
                 )
                 runCatching { engine.run() }
                 if (!isActive) break
+                // Watch/Replay re-observe after a stop (the user just stepped into a
+                // menu). LIVE must NOT silently restart — re-running could re-tap a
+                // round (spec §8); end the loop and wait for the owner.
+                if (mode == Mode.LIVE) break
                 delay(RESTART_DELAY_MS)
             }
         }

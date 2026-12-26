@@ -1,6 +1,7 @@
 package com.pluck.app.ui.setup
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
@@ -14,6 +15,7 @@ import com.pluck.app.PluckApplication
 import com.pluck.app.R
 import com.pluck.app.card.CardRegistry
 import com.pluck.app.databinding.ActivitySetupBinding
+import com.pluck.app.hands.PluckAccessibilityService
 import com.pluck.app.record.RecordingExport
 import com.pluck.app.record.exportRecording
 import com.pluck.app.ui.overlay.FloatingControlService
@@ -116,6 +118,16 @@ class SetupActivity : AppCompatActivity() {
         else -> Mode.WATCH_ONLY
     }
 
+    /** Whether Pluck's accessibility service is enabled in system settings. */
+    private fun isAccessibilityEnabled(): Boolean {
+        val expected = ComponentName(this, PluckAccessibilityService::class.java).flattenToString()
+        val enabled = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+        ).orEmpty()
+        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
+    }
+
     private fun onStartClicked() {
         val mode = selectedMode()
         if (mode == Mode.REPLAY) {
@@ -131,6 +143,13 @@ class SetupActivity : AppCompatActivity() {
                 ),
             )
             Snackbar.make(binding.root, R.string.setup_overlay_needed, Snackbar.LENGTH_LONG).show()
+            return
+        }
+        // Live taps go through the accessibility service — it must be enabled first,
+        // or the engine would stop on the first tap (spec §8).
+        if (mode == Mode.LIVE && !isAccessibilityEnabled()) {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            Snackbar.make(binding.root, R.string.setup_accessibility_needed, Snackbar.LENGTH_LONG).show()
             return
         }
         pendingMode = mode

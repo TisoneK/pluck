@@ -100,15 +100,17 @@ class PluckEngine(
             // Clarify/confirm (ADR-1): only act on a screen confirmed stable and
             // confident. A weak or changing read means re-read; if it never
             // settles, stop rather than act on a screen we could not pin down.
-            val state = when (val outcome = gate.offer(reading)) {
+            val confirmed = when (val outcome = gate.offer(reading)) {
                 ConfirmGate.Outcome.Clarify -> {
                     delay(pollDelayMillis)
                     continue
                 }
                 ConfirmGate.Outcome.Unresolved ->
                     return stop(sessionId, tracker, StopReason.UNKNOWN_SCREEN)
-                is ConfirmGate.Outcome.Confirmed -> outcome.reading.state
+                is ConfirmGate.Outcome.Confirmed -> outcome.reading
             }
+            val state = confirmed.state
+            val geometry = confirmed.geometry
 
             // Record a resolved round once, on the transition to a result screen.
             if (roundInFlight && state.screen.isResolved()) {
@@ -128,17 +130,17 @@ class PluckEngine(
                     balanceAtRoundStart = state.balance
                     lastPickedColumn = null
                     roundInFlight = true
-                    if (!act(decision, state)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
+                    if (!act(decision, state, geometry)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
                 }
 
                 is Decision.PickTile -> {
                     lastPickedColumn = decision.column
                     roundInFlight = true
-                    if (!act(decision, state)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
+                    if (!act(decision, state, geometry)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
                 }
 
                 Decision.CashOut ->
-                    if (!act(decision, state)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
+                    if (!act(decision, state, geometry)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
             }
         }
 
@@ -152,10 +154,17 @@ class PluckEngine(
      * not dispatched, or has no visible effect in time, returns false so the
      * caller stops with [StopReason.TAP_NO_EFFECT] — never tap twice (spec §8).
      */
-    private suspend fun act(decision: Decision, state: GameState): Boolean {
+    private suspend fun act(
+        decision: Decision,
+        state: GameState,
+        geometry: com.pluck.vision.BoardGeometry?,
+    ): Boolean {
         if (!mode.tapsAllowed) return true
-        val tap = binding.tapPlan.tapFor(decision, state) ?: return true
-        if (!hands.tap(tap)) return false
+        // An actionable decision reaches here (Wait/Stop are handled by the caller).
+        // No target located this frame ⇒ do NOT tap a guessed spot; treat as "no
+        // effect" so the caller stops rather than acting blind (spec §8).
+        val point = binding.tapPlan.tapFor(decision, state, geometry) ?: return false
+        if (!hands.tap(point)) return false
         return awaitEffect(state)
     }
 

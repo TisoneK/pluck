@@ -93,6 +93,7 @@
     <string name="overlay_hide">Collapse</string>
     <string name="overlay_show">Show Pluck</string>
     <string name="setup_overlay_needed">Allow Pluck to draw over other apps, then tap Start again.</string>
+    <string name="setup_accessibility_needed">Live needs Pluck\'s accessibility service. Enable it in the list, then tap Start again.</string>
     <string name="setup_replay_todo">Replay needs saved frames — coming after the Eyes.</string>
     <string name="setup_watching">Watching the screen. Use the floating control to stop.</string>
 

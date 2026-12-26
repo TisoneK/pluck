@@ -3,7 +3,10 @@ package com.pluck.app.hands
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
+import android.util.DisplayMetrics
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import com.pluck.vision.RatioPoint
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -35,8 +38,31 @@ class PluckAccessibilityService : AccessibilityService() {
         // System asked us to stop; the engine observes this as an interruption.
     }
 
-    /** Dispatch a single tap gesture. Returns true if the system accepted it. */
-    suspend fun dispatchTap(tap: Tap): Boolean = suspendCoroutine { cont ->
+    /**
+     * Dispatch a single tap at [point] (ratios). The ratio is scaled to the real
+     * display size here — the one place that knows it — so taps land correctly
+     * whatever the (possibly half-res) capture size was. Returns true if the
+     * system accepted the gesture.
+     */
+    suspend fun dispatchTap(point: RatioPoint): Boolean {
+        val tap = resolve(point) ?: return false
+        return dispatchTap(tap)
+    }
+
+    /** Ratio → device pixels, using the real (full) display size. */
+    private fun resolve(point: RatioPoint): Tap? {
+        val metrics = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        (getSystemService(WINDOW_SERVICE) as? WindowManager)
+            ?.defaultDisplay?.getRealMetrics(metrics) ?: return null
+        val w = metrics.widthPixels
+        val h = metrics.heightPixels
+        if (w <= 0 || h <= 0) return null
+        return Tap((point.x * w).toFloat(), (point.y * h).toFloat())
+    }
+
+    /** Dispatch a single tap gesture at resolved pixels. Returns true if accepted. */
+    private suspend fun dispatchTap(tap: Tap): Boolean = suspendCoroutine { cont ->
         val path = Path().apply { moveTo(tap.x, tap.y) }
         val stroke = GestureDescription.StrokeDescription(path, 0L, TAP_DURATION_MS)
         val gesture = GestureDescription.Builder().addStroke(stroke).build()

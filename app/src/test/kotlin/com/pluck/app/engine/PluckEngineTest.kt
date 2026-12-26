@@ -6,8 +6,9 @@ import com.pluck.app.eyes.Frame
 import com.pluck.app.eyes.Reading
 import com.pluck.app.eyes.ScreenRecognizer
 import com.pluck.app.hands.Hands
-import com.pluck.app.hands.Tap
 import com.pluck.app.hands.TapPlan
+import com.pluck.vision.BoardGeometry
+import com.pluck.vision.RatioPoint
 import com.pluck.cards.appleoffortune.AppleOfFortuneCard
 import com.pluck.core.logbook.Logbook
 import com.pluck.core.logbook.RoundRecord
@@ -77,6 +78,26 @@ class PluckEngineTest {
         assertEquals(EngineOutcome.Stopped(StopReason.UNKNOWN_SCREEN), outcome)
     }
 
+    @Test fun live_stops_rather_than_tapping_when_a_target_cannot_be_located() = runTest {
+        // READY confirms and the Brain wants to start, but the tap plan can't locate
+        // the button (no geometry). In LIVE that must stop, never tap a guess (§8).
+        val eyes = QueueEyes(listOf(reading(ScreenKind.READY), reading(ScreenKind.READY)))
+        val hands = FakeHands()
+
+        val outcome = PluckEngine(
+            mode = Mode.LIVE,
+            rules = Rules.APPLE_OF_FORTUNE_DEFAULTS.copy(cashOutRow = 1),
+            binding = LiveNullBinding(),
+            eyes = eyes,
+            hands = hands,
+            logbook = FakeLogbook(),
+            pollDelayMillis = 0,
+        ).run()
+
+        assertEquals(EngineOutcome.Stopped(StopReason.TAP_NO_EFFECT), outcome)
+        assertEquals("no tap should have been dispatched", 0, hands.taps)
+    }
+
     // --- fakes -------------------------------------------------------------
 
     private class QueueEyes(private val readings: List<Reading>) : Eyes {
@@ -85,7 +106,11 @@ class PluckEngineTest {
     }
 
     private class FakeHands : Hands {
-        override suspend fun tap(tap: Tap): Boolean = true
+        var taps = 0
+        override suspend fun tap(point: RatioPoint): Boolean {
+            taps++
+            return true
+        }
     }
 
     private class FakeLogbook : Logbook {
@@ -109,7 +134,26 @@ class PluckEngineTest {
                 error("engine reads through Eyes, not the recognizer directly")
         }
         override val tapPlan = object : TapPlan {
-            override fun tapFor(decision: Decision, state: GameState): Tap? = null
+            override fun tapFor(
+                decision: Decision,
+                state: GameState,
+                geometry: BoardGeometry?,
+            ): RatioPoint? = null
+        }
+    }
+
+    /** A LIVE-cleared card whose tap plan never resolves a target. */
+    private class LiveNullBinding : CardBinding {
+        override val card = AppleOfFortuneCard(status = com.pluck.core.card.CardStatus.LIVE)
+        override val recognizer = object : ScreenRecognizer {
+            override fun recognize(frame: Frame): Reading = error("unused")
+        }
+        override val tapPlan = object : TapPlan {
+            override fun tapFor(
+                decision: Decision,
+                state: GameState,
+                geometry: BoardGeometry?,
+            ): RatioPoint? = null
         }
     }
 }

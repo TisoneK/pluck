@@ -8,7 +8,6 @@ import com.pluck.app.eyes.ScreenRecognizer
 import com.pluck.app.eyes.ocr.MlKitTextReader
 import com.pluck.app.eyes.ocr.TextReader
 import com.pluck.app.eyes.vision.BitmapImage
-import com.pluck.app.hands.Tap
 import com.pluck.app.hands.TapPlan
 import com.pluck.cards.appleoffortune.AppleOfFortuneCard
 import com.pluck.core.card.CardStatus
@@ -19,6 +18,8 @@ import com.pluck.core.model.ScreenKind
 import com.pluck.vision.AppleOfFortuneGeometry
 import com.pluck.vision.AppleOfFortuneReader
 import com.pluck.vision.AppleOfFortuneVision
+import com.pluck.vision.BoardGeometry
+import com.pluck.vision.RatioPoint
 import com.pluck.vision.TextBox
 
 /**
@@ -30,7 +31,11 @@ import com.pluck.vision.TextBox
  */
 class AppleOfFortuneBinding : CardBinding {
 
-    override val card = AppleOfFortuneCard(status = CardStatus.DRAFT)
+    // Cleared for LIVE so the owner can run the real-tap verification (they drive
+    // Live from Setup, which also enforces the accessibility grant; Watch stays the
+    // default). Runtime gates still apply: couldn't-locate ⇒ no tap, and each tap is
+    // confirmed to have had an effect before the next (spec §8).
+    override val card = AppleOfFortuneCard(status = CardStatus.LIVE)
 
     override val recognizer: ScreenRecognizer = AppleOfFortuneRecognizer(card = card)
 
@@ -91,15 +96,27 @@ class AppleOfFortuneRecognizer(
 }
 
 /**
- * Maps a Brain decision onto a tap point for Apple of Fortune (spec §3). STUB:
- * real coordinates come from the card's tap areas scaled to the device screen.
+ * Maps a Brain decision onto a tap target for Apple of Fortune (spec §3), using
+ * the per-frame [BoardGeometry] the Eyes located (not fixed coordinates). Returns
+ * the target in ratio coordinates; the Hands scale it to device pixels.
+ *
+ * Returns null when there is nothing to tap, OR when the needed target wasn't
+ * located this frame (no geometry / column out of range) — the engine then holds
+ * rather than tapping a guessed spot (spec §8).
  */
 class AppleOfFortuneTapPlan : TapPlan {
 
-    override fun tapFor(decision: Decision, state: GameState): Tap? {
-        // TODO: resolve from the card's reference tap areas for the current
-        //  screen size. StartRound → start button; PickTile(col) → the tile in
-        //  the current row; CashOut → the cash-out button.
-        return null
+    override fun tapFor(
+        decision: Decision,
+        state: GameState,
+        geometry: BoardGeometry?,
+    ): RatioPoint? {
+        val geo = geometry ?: return null
+        return when (decision) {
+            Decision.StartRound -> geo.start
+            is Decision.PickTile -> decision.column?.let { geo.activeRowTiles.getOrNull(it) }
+            Decision.CashOut -> geo.cashOut
+            Decision.Wait, is Decision.Stop -> null
+        }
     }
 }
