@@ -80,9 +80,10 @@ class FloatingControlService : LifecycleService() {
     @Volatile
     private var paused = false
 
-    // Consecutive UNKNOWN/miss reads; the readout only settles to "no game"
-    // after MISS_GRACE of them, so a one-frame blip doesn't reset the display.
-    private var readMisses = 0
+    // When the last trusted (non-UNKNOWN) read arrived, in ms. The readout holds
+    // that read through misreads/UNKNOWN frames and only settles to "no game"
+    // once no good read has come for HOLD_MS — so it sticks to the last good state.
+    private var lastGoodReadMs = 0L
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -208,26 +209,25 @@ class FloatingControlService : LifecycleService() {
     }
 
     /**
-     * The live readout mirrors what the Eyes see every tick (not only confirmed
-     * decisions): the state line + balance/row stats update continuously. To stop
-     * the display resetting on every stray frame, a single UNKNOWN/miss tick is
-     * held (the last good read stays); it settles to the neutral "no game" state
-     * only after [MISS_GRACE] consecutive misses.
+     * The live readout mirrors what the Eyes see (not only confirmed decisions):
+     * the state line + balance/row update on each good read. Misreads do NOT reset
+     * it — the last good state is held until no good read has arrived for
+     * [HOLD_MS], which bridges the classifier's gaps so the display stays steady.
      */
     private fun showLiveRead(reading: com.pluck.app.eyes.Reading?) {
         val state = reading?.state
         if (state == null || state.screen == ScreenKind.UNKNOWN) {
-            // A single miss (a capture blip or one UNKNOWN frame) must not wipe
-            // the readout — hold the last good read for a few ticks, then settle
-            // to the neutral "no game" state. This stops the constant reset.
-            if (++readMisses >= MISS_GRACE) {
-                readMisses = MISS_GRACE
+            // A misread/blank frame must not wipe the readout. Keep the last good
+            // state until no good read has come for HOLD_MS, then settle to "no
+            // game". This is what makes it hold instead of resetting each tick.
+            if (lastGoodReadMs == 0L || System.currentTimeMillis() - lastGoodReadMs > HOLD_MS) {
                 showPaused()
             }
             return
         }
-        readMisses = 0
+        lastGoodReadMs = System.currentTimeMillis()
         renderState(screenLabel(state.screen), dotAttr(state.screen))
+        tintBubble(state.screen)
         // Keep the last good balance if this frame missed it, so it doesn't blink.
         state.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
         binding.rowValue.text = state.rowsClimbed.toString()
@@ -251,9 +251,32 @@ class FloatingControlService : LifecycleService() {
      */
     private fun showPaused() {
         renderState(getString(R.string.screen_paused), MaterialR.attr.colorOutline)
+        tintBubble(null)
         binding.balanceValue.text = DASH
         binding.rowValue.text = DASH
         binding.moveStrip.visibility = View.GONE
+    }
+
+    /**
+     * Tint the collapsed bubble by state so its colour alone signals what's
+     * happening while the panel is hidden: soft emerald reading, gold win, red
+     * loss, neutral grey when paused / no game.
+     */
+    private fun tintBubble(screen: ScreenKind?) {
+        val (bgAttr, fgAttr) = when (screen) {
+            ScreenKind.REVEALED_WIN ->
+                MaterialR.attr.colorTertiaryContainer to MaterialR.attr.colorOnTertiaryContainer
+            ScreenKind.REVEALED_LOSS ->
+                MaterialR.attr.colorErrorContainer to MaterialR.attr.colorOnErrorContainer
+            null, ScreenKind.UNKNOWN ->
+                MaterialR.attr.colorSurfaceVariant to MaterialR.attr.colorOnSurfaceVariant
+            else ->
+                MaterialR.attr.colorPrimaryContainer to MaterialR.attr.colorOnPrimaryContainer
+        }
+        binding.bubble.backgroundTintList =
+            ColorStateList.valueOf(MaterialColors.getColor(binding.bubble, bgAttr))
+        binding.bubbleEye.imageTintList =
+            ColorStateList.valueOf(MaterialColors.getColor(binding.bubbleEye, fgAttr))
     }
 
     /** Set the single status line: the state word and the dot's colour. */
@@ -462,9 +485,9 @@ class FloatingControlService : LifecycleService() {
         private const val CARD_NAME = "Apple of Fortune"
         private const val DASH = "—"
 
-        // Hold the last good read across this many UNKNOWN/miss ticks (~1.4s at
-        // READ_INTERVAL_MS) before showing "no game", so brief blips don't reset.
-        private const val MISS_GRACE = 4
+        // Keep showing the last good read until no good read has arrived for this
+        // long; bridges the classifier's UNKNOWN gaps during play so it holds.
+        private const val HOLD_MS = 8_000L
 
         // The collapsed bubble's eye blinks with a random pause in this range.
         private const val BLINK_MIN_MS = 1_000L
