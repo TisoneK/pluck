@@ -1,5 +1,6 @@
 package com.pluck.app.card.appleoffortune
 
+import android.graphics.Bitmap
 import com.pluck.app.card.CardBinding
 import com.pluck.app.eyes.Frame
 import com.pluck.app.eyes.Reading
@@ -17,6 +18,7 @@ import com.pluck.core.model.GameState
 import com.pluck.core.model.ScreenKind
 import com.pluck.vision.AppleOfFortuneReader
 import com.pluck.vision.AppleOfFortuneVision
+import com.pluck.vision.TextBox
 
 /**
  * Android binding for Apple of Fortune (spec §4): the rule-level
@@ -48,9 +50,38 @@ class AppleOfFortuneRecognizer(
 
     override fun recognize(frame: Frame): Reading {
         val board = AppleOfFortuneVision.classify(BitmapImage(frame.bitmap))
-        val boxes = if (board.screen == ScreenKind.UNKNOWN) emptyList() else textReader.read(frame)
+        // On a game screen, OCR the whole frame. On an unknown screen we still
+        // want the LineBet account balance (the top-left pill on the lobby/menu),
+        // but not to OCR the rest of an arbitrary screen: read only a cropped
+        // top-left strip, then map its boxes back to full-frame ratios.
+        val boxes =
+            if (board.screen == ScreenKind.UNKNOWN) readAccountPill(frame)
+            else textReader.read(frame)
         val parsed = AppleOfFortuneReader.interpret(board, boxes, card.cashOuts)
         return Reading(parsed.state, parsed.confidence)
+    }
+
+    private fun readAccountPill(frame: Frame): List<TextBox> {
+        val w = frame.bitmap.width
+        val h = frame.bitmap.height
+        if (w <= 0 || h <= 0) return emptyList()
+        val cw = (w * AppleOfFortuneReader.ACCOUNT_PILL_RIGHT).toInt().coerceIn(1, w)
+        val ch = (h * AppleOfFortuneReader.ACCOUNT_PILL_BOTTOM).toInt().coerceIn(1, h)
+        val crop = try {
+            Bitmap.createBitmap(frame.bitmap, 0, 0, cw, ch)
+        } catch (_: Exception) {
+            return emptyList()
+        }
+        // Boxes come back in ratios of the crop; rescale to the full frame so the
+        // reader's top-left region lines up.
+        return textReader.read(Frame(crop, frame.timestampMillis)).map {
+            it.copy(
+                left = it.left * AppleOfFortuneReader.ACCOUNT_PILL_RIGHT,
+                right = it.right * AppleOfFortuneReader.ACCOUNT_PILL_RIGHT,
+                top = it.top * AppleOfFortuneReader.ACCOUNT_PILL_BOTTOM,
+                bottom = it.bottom * AppleOfFortuneReader.ACCOUNT_PILL_BOTTOM,
+            )
+        }
     }
 }
 

@@ -20,13 +20,29 @@ object AppleOfFortuneReader {
     // money amount.
     private const val LABEL_COLUMN_RIGHT = 0.28
 
+    // The account-balance pill on non-game LineBet screens sits top-left (the
+    // in-game balance is centred instead and read separately). Ratios of the
+    // frame; also the crop the Android recognizer OCRs on unknown screens.
+    const val ACCOUNT_PILL_TOP = 0.03
+    const val ACCOUNT_PILL_BOTTOM = 0.13
+    const val ACCOUNT_PILL_RIGHT = 0.32
+
     fun interpret(
         board: BoardReading,
         boxes: List<TextBox>,
         cardCashOuts: List<CashOut>,
     ): ParsedScreen {
         if (board.screen == ScreenKind.UNKNOWN) {
-            return ParsedScreen(GameState(screen = ScreenKind.UNKNOWN), board.confidence)
+            // Not a game screen, but the LineBet account balance still shows in
+            // the top-left pill on the lobby/menu/games tab. Read it (currency-
+            // gated so nothing else is mistaken for it) so the readout can keep
+            // the balance fresh off a game, while staying "paused".
+            val accountBalance =
+                MoneyOcr.pickBalance(boxes, left = 0.0, top = ACCOUNT_PILL_TOP, right = ACCOUNT_PILL_RIGHT, bottom = ACCOUNT_PILL_BOTTOM)
+            return ParsedScreen(
+                GameState(screen = ScreenKind.UNKNOWN, balance = accountBalance),
+                board.confidence,
+            )
         }
 
         val ladder = LadderReader.read(boxes)

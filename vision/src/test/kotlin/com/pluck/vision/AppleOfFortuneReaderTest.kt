@@ -110,4 +110,64 @@ class AppleOfFortuneReaderTest {
         assertEquals(ScreenKind.UNKNOWN, parsed.state.screen)
         assertEquals(0.8, parsed.confidence, 1e-9)
     }
+
+    @Test fun unknown_screen_reads_the_account_balance_from_the_top_left_pill() {
+        val boxes = listOf(money("101.8 KSh", cx = 0.14, cy = 0.08))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.UNKNOWN, 0.8), boxes, cardCashOuts,
+        )
+        assertEquals(ScreenKind.UNKNOWN, parsed.state.screen)   // still "no game"
+        assertEquals(Money.cents(10180), parsed.state.balance)  // but balance read
+    }
+
+    @Test fun account_balance_read_is_currency_agnostic() {
+        val boxes = listOf(money("12,500 NGN", cx = 0.14, cy = 0.08))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.UNKNOWN, 0.8), boxes, cardCashOuts,
+        )
+        assertEquals(Money.cents(1_250_000), parsed.state.balance)
+    }
+
+    @Test fun unknown_screen_ignores_a_bare_number_as_a_balance() {
+        // A notification badge / count with no currency marker must not surface.
+        val boxes = listOf(money("3", cx = 0.14, cy = 0.08))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.UNKNOWN, 0.8), boxes, cardCashOuts,
+        )
+        assertNull(parsed.state.balance)
+    }
+
+    @Test fun unknown_screen_ignores_a_timer_like_figure() {
+        // "12:45" has a digit next to a non-digit but no currency cue → not money.
+        val boxes = listOf(money("12:45", cx = 0.14, cy = 0.08))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.UNKNOWN, 0.8), boxes, cardCashOuts,
+        )
+        assertNull(parsed.state.balance)
+    }
+
+    @Test fun account_balance_reads_a_symbol_prefixed_amount() {
+        val boxes = listOf(money("₦12,500", cx = 0.14, cy = 0.08))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.UNKNOWN, 0.8), boxes, cardCashOuts,
+        )
+        assertEquals(Money.cents(1_250_000), parsed.state.balance)
+    }
+
+    @Test fun account_balance_reads_a_three_letter_code_currency() {
+        val boxes = listOf(money("1,234 KWD", cx = 0.14, cy = 0.08))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.UNKNOWN, 0.8), boxes, cardCashOuts,
+        )
+        assertEquals(Money.cents(123_400), parsed.state.balance)
+    }
+
+    @Test fun account_balance_falls_back_to_a_money_shaped_number_when_marker_dropped() {
+        // OCR dropped the currency text; the decimal shape still reads (tier 2).
+        val boxes = listOf(money("101.8", cx = 0.14, cy = 0.08))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.UNKNOWN, 0.8), boxes, cardCashOuts,
+        )
+        assertEquals(Money.cents(10180), parsed.state.balance)
+    }
 }

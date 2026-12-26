@@ -52,4 +52,46 @@ object MoneyOcr {
             .filter { it.centerX in left..right && it.centerY in top..bottom }
             .sortedByDescending { it.confidence }
             .firstNotNullOfOrNull { parse(it.text) }
+
+    /**
+     * Pick the account balance from boxes in a region, with the conditions nested
+     * from strict to loose so a weak OCR frame does not make us miss it, while a
+     * stray figure (a badge count, a timer) is still never shown as a balance:
+     *
+     *  1. a clear currency amount — a number with a currency cue (symbol or code);
+     *  2. failing that, a money-shaped number — one with a decimal or grouped-
+     *     thousands separator — even if the currency marker was dropped by OCR.
+     *
+     * Both tiers are currency-agnostic, so it works whatever the account's
+     * currency is (KSh, NGN, USD, KWD, ₦, non-Latin markers, …).
+     */
+    fun pickBalance(
+        boxes: List<TextBox>,
+        left: Double, top: Double, right: Double, bottom: Double,
+    ): Money? {
+        val inRegion = boxes
+            .filter { it.centerX in left..right && it.centerY in top..bottom }
+            .sortedByDescending { it.confidence }
+        return inRegion.firstNotNullOfOrNull { if (hasCurrencyCue(it.text)) parse(it.text) else null }
+            ?: inRegion.firstNotNullOfOrNull { if (isMoneyShaped(it.text)) parse(it.text) else null }
+    }
+
+    /**
+     * A currency cue, by regex rather than a hardcoded list: any Unicode currency
+     * symbol (\p{Sc} — $, €, £, ₦, ₹, ₵, …) or a short run of letters in any
+     * script (\p{L} — a currency code/suffix like KSh, NGN, USD, KWD, or non-Latin
+     * markers). Pairing one with a digit marks a currency amount, so it works for
+     * any account's currency, not just symbol- or Latin-marked ones.
+     */
+    private val CURRENCY_CUE = Regex("""\p{Sc}|\p{L}{2,4}""")
+
+    /** A money-shaped number: a decimal (101.8) or grouped thousands (12,500 / 1 234). */
+    private val MONEY_SHAPE = Regex("""\d[.,]\d{1,2}(?!\d)|\d{1,3}(?:[., ]\d{3})+""")
+
+    /** Tier 1: a number paired with a currency symbol or code. */
+    private fun hasCurrencyCue(text: String): Boolean =
+        text.any { it.isDigit() } && CURRENCY_CUE.containsMatchIn(text)
+
+    /** Tier 2: a money-shaped number — excludes a bare count ("3") or a timer ("12:45"). */
+    private fun isMoneyShaped(text: String): Boolean = MONEY_SHAPE.containsMatchIn(text)
 }

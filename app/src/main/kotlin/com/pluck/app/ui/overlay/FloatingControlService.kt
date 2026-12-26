@@ -222,6 +222,10 @@ class FloatingControlService : LifecycleService() {
     private fun showLiveRead(reading: com.pluck.app.eyes.Reading?) {
         val state = reading?.state
         if (state == null || state.screen == ScreenKind.UNKNOWN) {
+            // Off a game screen we may still have read the LineBet account balance
+            // (the top-left pill on the lobby/menu/games tab) — keep it fresh so it
+            // isn't a dash there. Only the per-round stats go stale.
+            state?.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
             // A misread/blank frame must not wipe the readout. Keep the last good
             // state until no good read has come for HOLD_MS, then settle to "no
             // game". This is what makes it hold instead of resetting each tick.
