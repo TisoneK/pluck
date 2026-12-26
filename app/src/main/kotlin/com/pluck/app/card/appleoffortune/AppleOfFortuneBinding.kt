@@ -2,6 +2,7 @@ package com.pluck.app.card.appleoffortune
 
 import com.pluck.app.card.CardBinding
 import com.pluck.app.eyes.Frame
+import com.pluck.app.eyes.Reading
 import com.pluck.app.eyes.ScreenRecognizer
 import com.pluck.app.eyes.ocr.MlKitTextReader
 import com.pluck.app.eyes.ocr.TextReader
@@ -54,10 +55,12 @@ class AppleOfFortuneRecognizer(
     private val textReader: TextReader = MlKitTextReader(),
 ) : ScreenRecognizer {
 
-    override fun recognize(frame: Frame): GameState {
-        val screen = AppleOfFortuneVision.classify(BitmapImage(frame.bitmap)).screen
+    override fun recognize(frame: Frame): Reading {
+        val board = AppleOfFortuneVision.classify(BitmapImage(frame.bitmap))
         // The lobby and unrecognised screens have no board to parse.
-        if (screen == ScreenKind.UNKNOWN) return GameState(screen = ScreenKind.UNKNOWN)
+        if (board.screen == ScreenKind.UNKNOWN) {
+            return Reading(GameState(screen = ScreenKind.UNKNOWN), board.confidence)
+        }
 
         val boxes = textReader.read(frame)
         val ladder = LadderReader.read(boxes)
@@ -70,13 +73,14 @@ class AppleOfFortuneRecognizer(
             ?.let { Invariants.rowFromWinnings(stake ?: card.recommendedStake, it, card.cashOuts) }
             ?: 0
 
-        return GameState(
-            screen = screen,
+        val state = GameState(
+            screen = board.screen,
             balance = balance,
             stake = stake,
             rowsClimbed = rowsClimbed,
             readCashOuts = readCashOuts,
         )
+        return Reading(state, board.confidence)
     }
 
     /** Assign true row numbers to the read ladder by aligning it to the card. */

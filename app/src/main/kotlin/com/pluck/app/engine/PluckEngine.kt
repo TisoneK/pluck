@@ -1,7 +1,8 @@
 package com.pluck.app.engine
 
 import com.pluck.app.card.CardBinding
-import com.pluck.app.eyes.ScreenReader
+import com.pluck.app.eyes.ConfirmGate
+import com.pluck.app.eyes.Eyes
 import com.pluck.app.hands.Hands
 import com.pluck.core.brain.Brain
 import com.pluck.core.brain.EnvironmentSignals
@@ -21,18 +22,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
 /**
- * Runs one Pluck session (spec §7): read the screen, ask the Brain, act, log,
- * check the rules, repeat — until a stop condition (spec §8). The Brain decides
- * the same way in every [Mode]; only Live actually taps (spec §6).
+ * Runs one Pluck session (spec §7) as a self-correcting loop (ADR-1): read the
+ * screen → confirm the read is stable → ask the Brain → act and verify the act
+ * → log → repeat, until a stop condition (spec §8). The Brain decides the same
+ * way in every [Mode]; only Live actually taps (spec §6).
  *
- * The engine owns the parts the pure Brain cannot: confirming taps had an
- * effect, detecting round resolution, and writing the logbook.
+ * The engine owns the parts the pure Brain cannot: clarifying/confirming a read
+ * before acting on it, confirming a tap had an effect, detecting round
+ * resolution, and writing the logbook.
  */
 class PluckEngine(
     private val mode: Mode,
     private val rules: com.pluck.core.model.Rules,
     private val binding: CardBinding,
-    private val screenReader: ScreenReader,
+    private val eyes: Eyes,
     private val hands: Hands,
     private val logbook: Logbook,
     private val brain: Brain = Brain(),
@@ -40,6 +43,10 @@ class PluckEngine(
     private val clock: () -> Long = System::currentTimeMillis,
     private val signals: () -> EnvironmentSignals = { EnvironmentSignals() },
     private val pollDelayMillis: Long = 300,
+    private val actionTimeoutMillis: Long = 4000,
+    private val confirmReads: Int = 2,
+    private val minConfidence: Double = 0.6,
+    private val clarifyBudget: Int = 8,
 ) {
     init {
         require(mode != Mode.LIVE || binding.card.status.liveAllowed) {
@@ -68,13 +75,19 @@ class PluckEngine(
             startingDailyProfit = logbook.dailyProfit(startOfLocalDay(startedAt)),
         )
 
+        val gate = ConfirmGate(
+            needed = confirmReads,
+            minConfidence = minConfidence,
+            clarifyBudget = clarifyBudget,
+        )
+
         var roundInFlight = false
         var balanceAtRoundStart: Money? = null
         var lastPickedColumn: Int? = null
 
         while (currentCoroutineContext().isActive) {
-            val frame = screenReader.capture()
-            if (frame == null) {
+            val reading = eyes.look()
+            if (reading == null) {
                 // Replay: no more frames is a clean finish. Live/Watch: nothing
                 // to read is an interruption (spec §8).
                 return if (mode == Mode.REPLAY) {
@@ -84,7 +97,18 @@ class PluckEngine(
                 }
             }
 
-            val state = binding.recognizer.recognize(frame)
+            // Clarify/confirm (ADR-1): only act on a screen confirmed stable and
+            // confident. A weak or changing read means re-read; if it never
+            // settles, stop rather than act on a screen we could not pin down.
+            val state = when (val outcome = gate.offer(reading)) {
+                ConfirmGate.Outcome.Clarify -> {
+                    delay(pollDelayMillis)
+                    continue
+                }
+                ConfirmGate.Outcome.Unresolved ->
+                    return stop(sessionId, tracker, StopReason.UNKNOWN_SCREEN)
+                is ConfirmGate.Outcome.Confirmed -> outcome.reading.state
+            }
 
             // Record a resolved round once, on the transition to a result screen.
             if (roundInFlight && state.screen.isResolved()) {
@@ -132,10 +156,24 @@ class PluckEngine(
         if (!mode.tapsAllowed) return true
         val tap = binding.tapPlan.tapFor(decision, state) ?: return true
         if (!hands.tap(tap)) return false
-        // TODO (bring-up, spec §11): poll capture()->recognize() until the state
-        //  changes or a timeout elapses, and return false on timeout. Live play
-        //  stays gated by the card-status guard until this is implemented.
-        return true
+        return awaitEffect(state)
+    }
+
+    /**
+     * Poll the screen until it changes from [before] (a different screen kind or
+     * a row climbed) or the timeout elapses. A timeout means the tap had no
+     * visible effect, so the caller stops rather than tapping again (spec §8).
+     */
+    private suspend fun awaitEffect(before: GameState): Boolean {
+        val deadline = clock() + actionTimeoutMillis
+        while (clock() < deadline && currentCoroutineContext().isActive) {
+            delay(pollDelayMillis)
+            val after = eyes.look()?.state ?: return false
+            if (after.screen != before.screen || after.rowsClimbed != before.rowsClimbed) {
+                return true
+            }
+        }
+        return false
     }
 
     private suspend fun recordResolution(
@@ -170,7 +208,7 @@ class PluckEngine(
 
     private suspend fun stop(sessionId: String, tracker: SessionTracker, reason: StopReason): EngineOutcome {
         logbook.endSession(sessionId, clock(), tracker.sessionProfit, reason)
-        screenReader.close()
+        eyes.close()
         val outcome = EngineOutcome.Stopped(reason)
         listener.onStopped(outcome)
         return outcome
@@ -178,7 +216,7 @@ class PluckEngine(
 
     private suspend fun finish(sessionId: String, tracker: SessionTracker): EngineOutcome {
         logbook.endSession(sessionId, clock(), tracker.sessionProfit, reason = null)
-        screenReader.close()
+        eyes.close()
         listener.onStopped(EngineOutcome.Finished)
         return EngineOutcome.Finished
     }
