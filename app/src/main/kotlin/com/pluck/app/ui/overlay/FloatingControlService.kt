@@ -40,6 +40,7 @@ import com.pluck.app.eyes.ScreenReader
 import com.pluck.app.hands.NoOpHands
 import com.pluck.app.logbook.InMemoryLogbook
 import com.pluck.app.record.SessionRecorder
+import com.pluck.app.settings.PluckPrefs
 import com.pluck.app.ui.summary.SummaryActivity
 import com.pluck.core.model.Decision
 import com.pluck.core.model.GameState
@@ -173,6 +174,9 @@ class FloatingControlService : LifecycleService() {
             // The readout follows the raw per-tick read so it updates live, even
             // before (or without) a gate-confirmed decision.
             onRead = { reading -> mainHandler.post { if (!paused) showLiveRead(reading) } },
+            // Diagnostics opt-in (Settings): capture the whole run, not just
+            // recognised gameplay, so an unbroken session can be handed over.
+            recordAll = PluckPrefs.recordEntireSession(this),
             paused = { paused },
             minIntervalMillis = READ_INTERVAL_MS,
             saveIntervalMillis = SAVE_INTERVAL_MS,

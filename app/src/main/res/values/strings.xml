@@ -7,6 +7,15 @@
     <string name="accessibility_service_label">Pluck Hands</string>
     <string name="accessibility_service_description">Lets Pluck tap the game within the rules you set. Only active during a Live session.</string>
 
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_open">Open settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_section_diagnostics">DIAGNOSTICS</string>
+    <string name="settings_record_all_title">Record entire session</string>
+    <string name="settings_record_all_body">Save every frame of a run until you hit Stop — result and menu screens included — so a full session can be captured for tuning.</string>
+    <string name="settings_record_all_note">Off by default: normally only recognised gameplay is recorded, so other apps you switch to are never saved. Turn this on only when you want to share a complete session.</string>
+
     <!-- Setup -->
     <string name="setup_title">Setup</string>
     <string name="setup_card">Game card</string>

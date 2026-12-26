@@ -26,6 +26,12 @@ class RecognizingEyes(
     private val recorder: SessionRecorder? = null,
     /** Called every tick with the raw read (null on a capture miss), for a live readout. */
     private val onRead: ((Reading?) -> Unit)? = null,
+    /**
+     * When true, save every captured frame (diagnostics: a whole run until Stop),
+     * not only recognised gameplay. Default false keeps the privacy gating that
+     * skips non-game screens (e.g. when the user switches apps). Owner opt-in.
+     */
+    private val recordAll: Boolean = false,
     private val paused: () -> Boolean = { false },
     private val minIntervalMillis: Long = 350,
     private val saveIntervalMillis: Long = 1000,
@@ -50,12 +56,13 @@ class RecognizingEyes(
         return try {
             val reading = recognizer.recognize(frame)
             onRead?.invoke(reading)
-            // Record only recognised gameplay frames. When the user switches to
-            // another app (or any non-game screen) the capture is an UNKNOWN
-            // screen: we must NOT save it — doing so would write screenshots of
-            // their other apps into the recording. The captured bitmap is
-            // recycled below and never persisted.
-            if (reading.state.screen != ScreenKind.UNKNOWN) {
+            // By default record only recognised gameplay frames: when the user
+            // switches to another app (or any non-game screen) the capture is an
+            // UNKNOWN screen and must NOT be saved — that would write screenshots
+            // of their other apps into the recording. With [recordAll] on (an
+            // explicit owner opt-in for diagnostics), save every frame so a whole
+            // run — result and transition screens included — can be captured.
+            if (recordAll || reading.state.screen != ScreenKind.UNKNOWN) {
                 recorder?.maybeSave(frame, now(), saveIntervalMillis)
             }
             reading
