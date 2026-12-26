@@ -234,7 +234,8 @@ class FloatingControlService : LifecycleService() {
         tintBubble(state.screen)
         // Keep the last good balance if this frame missed it, so it doesn't blink.
         state.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
-        binding.rowValue.text = state.rowsClimbed.toString()
+        // Humanised: show the row the player is on (1-based), not rows climbed.
+        binding.rowValue.text = (state.rowsClimbed + 1).toString()
     }
 
     /** A confirmed decision drives only the would-be-move strip; the state line is live. */
@@ -256,8 +257,9 @@ class FloatingControlService : LifecycleService() {
     private fun showPaused() {
         renderState(getString(R.string.screen_paused), MaterialR.attr.colorOutline)
         tintBubble(null)
-        binding.balanceValue.text = DASH
-        binding.rowValue.text = DASH
+        // Hold the last-known balance/row rather than wiping them to dashes: when
+        // paused or stepped out of the game, the last good values are still the
+        // most useful thing to show (they only read "—" before the first read).
         binding.moveStrip.visibility = View.GONE
     }
 
@@ -325,6 +327,10 @@ class FloatingControlService : LifecycleService() {
         val themed = ContextThemeWrapper(this, R.style.Theme_Pluck)
         binding = ViewFloatingControlBinding.inflate(LayoutInflater.from(themed))
         renderState(getString(R.string.eyes_starting), MaterialR.attr.colorOutline)
+        // Placeholder until the first good read; thereafter the stats hold their
+        // last-known values even through pauses and non-game screens.
+        binding.balanceValue.text = DASH
+        binding.rowValue.text = DASH
 
         binding.stopButton.setOnClickListener { finishSession() }
         binding.pauseButton.setOnClickListener { togglePause() }
