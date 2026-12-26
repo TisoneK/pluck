@@ -72,13 +72,14 @@ object AppleOfFortuneVision {
     }
 
     /**
-     * Approximate x-centres (ratios) of the 5 tile columns, for the tap plan.
-     * Evenly spaced across the tile area to the right of the label column; will
-     * be refined with per-frame detection later.
+     * X-centres (ratios) of the 5 tile columns, for the tap plan. Measured from a
+     * real board frame: the grid spans ~0.14–0.86, to the right of the ladder-label
+     * column, giving 5 evenly-spaced centres. (Earlier 0.37–0.93 was a column too
+     * far right.) The on-device tap-target preview is used to confirm/refine these.
      */
     fun tileColumnCenters(): List<Double> {
-        val first = 0.37
-        val last = 0.93
+        val first = 0.21
+        val last = 0.79
         val step = (last - first) / (COLUMNS - 1)
         return (0 until COLUMNS).map { first + it * step }
     }

@@ -59,6 +59,7 @@ class AppleOfFortuneVisionTest {
         val cols = AppleOfFortuneVision.tileColumnCenters()
         assertEquals(5, cols.size)
         assertTrue(cols.zipWithNext().all { (a, b) -> b > a })
-        assertTrue(cols.first() > 0.3 && cols.last() < 1.0)
+        // Measured grid: ~0.21 (left of centre, right of the label column) to ~0.79.
+        assertTrue(cols.first() > 0.15 && cols.last() < 0.85)
     }
 }
