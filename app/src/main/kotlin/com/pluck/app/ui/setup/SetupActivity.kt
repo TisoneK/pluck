@@ -14,6 +14,8 @@ import com.pluck.app.PluckApplication
 import com.pluck.app.R
 import com.pluck.app.card.CardRegistry
 import com.pluck.app.databinding.ActivitySetupBinding
+import com.pluck.app.record.RecordingExport
+import com.pluck.app.record.exportRecording
 import com.pluck.app.ui.overlay.FloatingControlService
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Rules
@@ -76,8 +78,22 @@ class SetupActivity : AppCompatActivity() {
         binding.modeGroup.check(binding.modeWatch.id)
 
         binding.startButton.setOnClickListener { onStartClicked() }
+        binding.exportButton.setOnClickListener { onExportClicked() }
 
         showLastCrashIfAny()
+    }
+
+    /**
+     * Zip the most recent session recording and hand it to the Android share
+     * sheet, so the frames can leave app-private storage (Drive, email, chat).
+     */
+    private fun onExportClicked() {
+        val latest = RecordingExport.latestSession(this)
+        if (latest == null) {
+            Snackbar.make(binding.root, R.string.export_none, Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        exportRecording(latest)
     }
 
     /** Debug aid: if the last run crashed, show the trace so it can be reported. */

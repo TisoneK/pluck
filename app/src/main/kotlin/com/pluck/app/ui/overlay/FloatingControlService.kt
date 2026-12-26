@@ -29,6 +29,9 @@ import androidx.lifecycle.lifecycleScope
 import com.pluck.app.R
 import com.pluck.app.databinding.ViewFloatingControlBinding
 import com.pluck.app.eyes.MediaProjectionScreenReader
+import com.pluck.app.record.SessionRecorder
+import com.pluck.app.ui.summary.SummaryActivity
+import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -54,6 +57,15 @@ class FloatingControlService : LifecycleService() {
 
     private var projection: MediaProjection? = null
     private var reader: MediaProjectionScreenReader? = null
+
+    private var recorder: SessionRecorder? = null
+    private var startedAtMs = 0L
+    private var captureWidth = 0
+    private var captureHeight = 0
+    private var modeName = "WATCH_ONLY"
+
+    @Volatile
+    private var paused = false
 
     private lateinit var windowManager: WindowManager
     private lateinit var binding: ViewFloatingControlBinding
@@ -83,6 +95,7 @@ class FloatingControlService : LifecycleService() {
         @Suppress("DEPRECATION")
         val data = intent?.getParcelableExtra<Intent>(EXTRA_DATA)
         if (reader == null && resultCode == Activity.RESULT_OK && data != null) {
+            modeName = intent.getStringExtra(EXTRA_MODE) ?: modeName
             startCapture(resultCode, data)
         }
         return START_NOT_STICKY
@@ -102,18 +115,28 @@ class FloatingControlService : LifecycleService() {
         // Capture at a reduced resolution — far less work per frame, and enough
         // detail for watching / recognition. Tune CAPTURE_SCALE as needed.
         val metrics = resources.displayMetrics
+        captureWidth = (metrics.widthPixels * CAPTURE_SCALE).toInt()
+        captureHeight = (metrics.heightPixels * CAPTURE_SCALE).toInt()
         val reader = MediaProjectionScreenReader(
             projection = projection,
-            width = (metrics.widthPixels * CAPTURE_SCALE).toInt(),
-            height = (metrics.heightPixels * CAPTURE_SCALE).toInt(),
+            width = captureWidth,
+            height = captureHeight,
             densityDpi = metrics.densityDpi,
         )
         this.reader = reader
+
+        val base = File(getExternalFilesDir("recordings") ?: filesDir, "session_${System.currentTimeMillis()}")
+        recorder = SessionRecorder(base)
+        startedAtMs = System.currentTimeMillis()
 
         lifecycleScope.launch(Dispatchers.Default) {
             var frames = 0
             val startMs = SystemClock.elapsedRealtime()
             while (isActive) {
+                if (paused) {
+                    delay(CAPTURE_INTERVAL_MS)
+                    continue
+                }
                 val frame = try {
                     reader.capture()
                 } catch (e: Exception) {
@@ -121,12 +144,12 @@ class FloatingControlService : LifecycleService() {
                 }
                 if (frame != null) {
                     frames++
-                    val w = frame.bitmap.width
-                    val h = frame.bitmap.height
+                    recorder?.maybeSave(frame, System.currentTimeMillis(), SAVE_INTERVAL_MS)
                     frame.bitmap.recycle()
                     val seconds = (SystemClock.elapsedRealtime() - startMs) / 1000.0
                     val fps = if (seconds > 0) frames / seconds else 0.0
-                    val text = getString(R.string.eyes_watching, w, h, frames, fps)
+                    val saved = recorder?.frameCount ?: 0
+                    val text = getString(R.string.eyes_recording, captureWidth, captureHeight, saved, fps)
                     withContext(Dispatchers.Main) { statusView?.text = text }
                 }
                 delay(CAPTURE_INTERVAL_MS)
@@ -144,7 +167,8 @@ class FloatingControlService : LifecycleService() {
         binding.status.text = getString(R.string.eyes_starting)
         statusView = binding.status
 
-        binding.stopButton.setOnClickListener { stopSelf() }
+        binding.stopButton.setOnClickListener { finishSession() }
+        binding.pauseButton.setOnClickListener { togglePause() }
         binding.hideButton.setOnClickListener { collapse() }
         attachDrag(binding.dragHandle, onTap = null)
         attachDrag(binding.bubble) { expand() }
@@ -155,6 +179,32 @@ class FloatingControlService : LifecycleService() {
 
         windowManager.addView(binding.root, layoutParams)
         overlay = binding.root
+    }
+
+    /** Stop the session and open the end-of-session summary (spec §9). */
+    private fun finishSession() {
+        val intent = Intent(this, SummaryActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra(SummaryActivity.EXTRA_DIR, recorder?.directory?.absolutePath)
+            putExtra(SummaryActivity.EXTRA_FRAMES, recorder?.frameCount ?: 0)
+            putExtra(SummaryActivity.EXTRA_MODE, modeName)
+            putExtra(SummaryActivity.EXTRA_STARTED, startedAtMs)
+            putExtra(SummaryActivity.EXTRA_STOPPED, System.currentTimeMillis())
+        }
+        runCatching { startActivity(intent) }
+        stopSelf()
+    }
+
+    private fun togglePause() {
+        paused = !paused
+        binding.pauseButton.setImageResource(
+            if (paused) R.drawable.ic_play_24 else R.drawable.ic_pause_24,
+        )
+        binding.pauseButton.contentDescription =
+            getString(if (paused) R.string.overlay_resume else R.string.overlay_pause)
+        if (paused) {
+            statusView?.text = getString(R.string.eyes_paused, recorder?.frameCount ?: 0)
+        }
     }
 
     private fun collapse() {
@@ -228,6 +278,8 @@ class FloatingControlService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        recorder?.finish(modeName, startedAtMs, System.currentTimeMillis(), captureWidth, captureHeight)
+        recorder = null
         reader?.close()
         reader = null
         projection?.stop()
@@ -242,6 +294,7 @@ class FloatingControlService : LifecycleService() {
         private const val NOTIFICATION_ID = 1
         private const val CAPTURE_INTERVAL_MS = 120L
         private const val CAPTURE_SCALE = 0.5
+        private const val SAVE_INTERVAL_MS = 1000L
 
         const val EXTRA_RESULT_CODE = "com.pluck.app.extra.RESULT_CODE"
         const val EXTRA_DATA = "com.pluck.app.extra.DATA"

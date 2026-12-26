@@ -49,7 +49,7 @@ data class Rules(
          */
         val APPLE_OF_FORTUNE_DEFAULTS = Rules(
             stake = Money.shillings(2.0),
-            cashOutRow = 1, // x1.23
+            cashOutRow = 1, // x1.23 (bottom row)
             sessionLossLimit = Money.shillings(10.0),
             sessionProfitTarget = Money.shillings(4.0),
             maxRoundsPerSession = 10,
