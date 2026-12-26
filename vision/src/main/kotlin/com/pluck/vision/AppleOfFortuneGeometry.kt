@@ -49,8 +49,10 @@ object AppleOfFortuneGeometry {
     // the TAKE WINNINGS bar spans the bottom; the STAKE button sits lower-right.
     private const val CASHOUT_X = 0.50
     private const val CASHOUT_Y = 0.95
-    private const val START_X = 0.70
-    private const val START_Y = 0.88
+    // The green STAKE button on the ready screen, measured from a real frame
+    // (lower-right, beside the stake field) — not the bottom-centre.
+    private const val START_X = 0.84
+    private const val START_Y = 0.90
 
     /**
      * Locate the tap targets for the current [screen], or null if this is not a
