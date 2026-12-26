@@ -41,6 +41,7 @@ import com.pluck.app.eyes.ScreenReader
 import com.pluck.app.hands.AccessibilityHands
 import com.pluck.app.hands.NoOpHands
 import com.pluck.app.logbook.InMemoryLogbook
+import com.pluck.app.record.RecordingExport
 import com.pluck.app.record.SessionRecorder
 import com.pluck.app.settings.PluckPrefs
 import com.pluck.app.ui.summary.SummaryActivity
@@ -74,6 +75,7 @@ class FloatingControlService : LifecycleService() {
     private var reader: MediaProjectionScreenReader? = null
 
     private var recorder: SessionRecorder? = null
+    private var recordingKept = false
     private var startedAtMs = 0L
     private var captureWidth = 0
     private var captureHeight = 0
@@ -466,16 +468,59 @@ class FloatingControlService : LifecycleService() {
 
     /** Stop the session and open the end-of-session summary (spec §9). */
     private fun finishSession() {
+        val dir = recorder?.directory
+        val frames = recorder?.frameCount ?: 0
+        val kept = finalizeRecording()
         val intent = Intent(this, SummaryActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra(SummaryActivity.EXTRA_DIR, recorder?.directory?.absolutePath)
-            putExtra(SummaryActivity.EXTRA_FRAMES, recorder?.frameCount ?: 0)
+            putExtra(SummaryActivity.EXTRA_DIR, if (kept) dir?.absolutePath else null)
+            putExtra(SummaryActivity.EXTRA_FRAMES, frames)
             putExtra(SummaryActivity.EXTRA_MODE, modeName)
             putExtra(SummaryActivity.EXTRA_STARTED, startedAtMs)
             putExtra(SummaryActivity.EXTRA_STOPPED, System.currentTimeMillis())
         }
         runCatching { startActivity(intent) }
         stopSelf()
+    }
+
+    /**
+     * Finalise this session's recording once, applying the owner's autosave
+     * settings. With autosave on (the default) the frames already written during
+     * the run are kept in app-private storage — the source Replay reads — and the
+     * `session.json` is written; if the save location is Downloads, a shareable
+     * .zip is also copied there on a background thread. With autosave off the
+     * session folder is discarded so nothing persists. Returns whether the
+     * recording was kept. Idempotent: the second call (onDestroy) is a no-op.
+     */
+    private fun finalizeRecording(): Boolean {
+        val rec = recorder ?: return recordingKept
+        recorder = null
+        rec.finish(modeName, startedAtMs, System.currentTimeMillis(), captureWidth, captureHeight)
+        val dir = rec.directory
+        val hasFrames = rec.frameCount > 0
+
+        if (!PluckPrefs.autosaveRecordings(this)) {
+            runCatching { dir.deleteRecursively() }
+            recordingKept = false
+            return false
+        }
+        recordingKept = true
+        // Off the main thread; the app process stays up (Summary is opening).
+        val appContext = applicationContext
+        val toDownloads = hasFrames &&
+            PluckPrefs.recordingLocation(this) == PluckPrefs.LOCATION_DOWNLOADS
+        val retention = PluckPrefs.recordingRetention(this)
+        Thread {
+            runCatching {
+                if (toDownloads) {
+                    val zip = RecordingExport.zipTo(appContext, dir)
+                    RecordingExport.saveToDownloads(appContext, zip)
+                }
+                // Prune old sessions once this one is kept (never below the cap).
+                RecordingExport.pruneTo(appContext, retention)
+            }
+        }.start()
+        return true
     }
 
     private fun togglePause() {
@@ -584,8 +629,7 @@ class FloatingControlService : LifecycleService() {
 
     override fun onDestroy() {
         mainHandler.removeCallbacks(blink)
-        recorder?.finish(modeName, startedAtMs, System.currentTimeMillis(), captureWidth, captureHeight)
-        recorder = null
+        finalizeRecording()
         reader?.close()
         reader = null
         projection?.stop()

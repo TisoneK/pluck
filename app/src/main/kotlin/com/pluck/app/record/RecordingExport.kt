@@ -25,11 +25,41 @@ import kotlinx.coroutines.withContext
  */
 object RecordingExport {
 
-    /** The newest `session_*` folder, or null if nothing has been recorded. */
-    fun latestSession(context: Context): File? =
+    /** All `session_*` folders, oldest first (the folder name carries the start time). */
+    fun sessions(context: Context): List<File> =
         context.getExternalFilesDir("recordings")
             ?.listFiles { f -> f.isDirectory && f.name.startsWith("session_") }
-            ?.maxByOrNull { it.name }
+            ?.sortedBy { it.name }
+            ?: emptyList()
+
+    /** The newest `session_*` folder, or null if nothing has been recorded. */
+    fun latestSession(context: Context): File? = sessions(context).lastOrNull()
+
+    /** How many recordings are stored, and their total size on disk in bytes. */
+    fun storedSummary(context: Context): Pair<Int, Long> {
+        val all = sessions(context)
+        val bytes = all.sumOf { dir -> dir.walkBottomUp().filter { it.isFile }.sumOf { it.length() } }
+        return all.size to bytes
+    }
+
+    /** Delete every stored recording. Returns how many folders were removed. */
+    fun clearAll(context: Context): Int {
+        val all = sessions(context)
+        all.forEach { runCatching { it.deleteRecursively() } }
+        return all.size
+    }
+
+    /**
+     * Keep only the newest [keep] recordings, deleting older ones. A non-positive
+     * [keep] means keep everything. Safe to call often (does nothing when under
+     * the cap).
+     */
+    fun pruneTo(context: Context, keep: Int) {
+        if (keep <= 0) return
+        val all = sessions(context) // oldest first
+        if (all.size <= keep) return
+        all.take(all.size - keep).forEach { runCatching { it.deleteRecursively() } }
+    }
 
     /** Zip [dir] into the cache; returns the zip file (throws on I/O error). */
     fun zipTo(context: Context, dir: File): File {

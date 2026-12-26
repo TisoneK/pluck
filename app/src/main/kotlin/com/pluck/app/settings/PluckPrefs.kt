@@ -15,6 +15,21 @@ object PluckPrefs {
     private const val FILE = "pluck_settings"
     private const val KEY_RECORD_ALL = "record_entire_session"
     private const val KEY_SHOW_TAP_TARGETS = "show_tap_targets"
+    private const val KEY_AUTOSAVE = "autosave_recordings"
+    private const val KEY_LOCATION = "recording_location"
+    private const val KEY_RETENTION = "recording_retention"
+
+    /** Default number of recordings to keep before the oldest are pruned. */
+    const val RETENTION_DEFAULT = 25
+
+    /** Retention value meaning "keep every recording". */
+    const val RETENTION_ALL = 0
+
+    /** Recordings are kept only in app-private storage (the source Replay reads). */
+    const val LOCATION_APP = "app"
+
+    /** Recordings are also auto-exported as a .zip to the public Downloads/Pluck. */
+    const val LOCATION_DOWNLOADS = "downloads"
 
     private const val KEY_STAKE = "rule_stake_cents"
     private const val KEY_CASH_OUT_ROW = "rule_cash_out_row"
@@ -51,6 +66,41 @@ object PluckPrefs {
 
     fun setShowTapTargets(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(KEY_SHOW_TAP_TARGETS, value).apply()
+    }
+
+    /**
+     * When true (the default), a Watch session's recording is kept automatically
+     * when the run ends, so Replay can reuse it with no extra step. When false,
+     * the session's frames are discarded on stop and nothing persists.
+     */
+    fun autosaveRecordings(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_AUTOSAVE, true)
+
+    fun setAutosaveRecordings(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean(KEY_AUTOSAVE, value).apply()
+    }
+
+    /**
+     * Where an autosaved recording goes: [LOCATION_APP] (app-private only — this
+     * is always the source Replay reads) or [LOCATION_DOWNLOADS] (also dropped as
+     * a shareable .zip in the public Downloads/Pluck folder). Default app-only.
+     */
+    fun recordingLocation(context: Context): String =
+        prefs(context).getString(KEY_LOCATION, LOCATION_APP) ?: LOCATION_APP
+
+    fun setRecordingLocation(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_LOCATION, value).apply()
+    }
+
+    /**
+     * The most recordings to keep; older ones are pruned when a new session ends.
+     * [RETENTION_ALL] (0) keeps everything. Default [RETENTION_DEFAULT].
+     */
+    fun recordingRetention(context: Context): Int =
+        prefs(context).getInt(KEY_RETENTION, RETENTION_DEFAULT)
+
+    fun setRecordingRetention(context: Context, value: Int) {
+        prefs(context).edit().putInt(KEY_RETENTION, value).apply()
     }
 
     /**
