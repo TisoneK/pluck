@@ -2,6 +2,7 @@
 <!-- End-of-session screen (spec §9): what happened, then Export or Quit. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -18,22 +19,69 @@
         android:textColor="?attr/colorOnBackground"
         android:textStyle="bold" />
 
-    <com.google.android.material.card.MaterialCardView
+    <TextView
+        android:id="@+id/summarySubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Watch-only session" />
+
+    <!-- Stat tiles -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/PluckStatTile"
+            android:layout_marginEnd="12dp">
+
+            <LinearLayout style="@style/PluckStatTileContent">
+                <TextView style="@style/PluckStatLabel" android:text="@string/summary_stat_frames" />
+                <TextView android:id="@+id/statFrames" style="@style/PluckStatValue" tools:text="42" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/PluckStatTile"
+            android:layout_marginEnd="12dp">
+
+            <LinearLayout style="@style/PluckStatTileContent">
+                <TextView style="@style/PluckStatLabel" android:text="@string/summary_stat_duration" />
+                <TextView android:id="@+id/statDuration" style="@style/PluckStatValue" tools:text="1:04" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView style="@style/PluckStatTile">
+
+            <LinearLayout style="@style/PluckStatTileContent">
+                <TextView style="@style/PluckStatLabel" android:text="@string/summary_stat_mode" />
+                <TextView android:id="@+id/statMode" style="@style/PluckStatValue" tools:text="Watch" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <!-- Sign-off -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         app:cardCornerRadius="20dp"
         app:cardElevation="0dp"
-        app:cardBackgroundColor="?attr/colorSurfaceContainer">
+        app:cardBackgroundColor="?attr/colorPrimaryContainer">
 
         <TextView
-            android:id="@+id/content"
+            android:id="@+id/signOff"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="20dp"
-            android:lineSpacingExtra="4dp"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnSurface" />
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnPrimaryContainer"
+            tools:text="Peace out ✌️" />
     </com.google.android.material.card.MaterialCardView>
 
     <View

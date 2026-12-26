@@ -2,6 +2,7 @@ package com.pluck.app.ui.overlay
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.res.ColorStateList
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -25,11 +26,14 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.R as MaterialR
 import com.pluck.app.R
 import com.pluck.app.card.CardRegistry
 import com.pluck.app.card.appleoffortune.AppleOfFortuneBinding
 import com.pluck.app.databinding.ViewFloatingControlBinding
 import com.pluck.app.engine.EngineListener
+import com.pluck.app.engine.EngineOutcome
 import com.pluck.app.engine.PluckEngine
 import com.pluck.app.eyes.MediaProjectionScreenReader
 import com.pluck.app.eyes.RecognizingEyes
@@ -168,12 +172,17 @@ class FloatingControlService : LifecycleService() {
             saveIntervalMillis = SAVE_INTERVAL_MS,
         )
         val listener = object : EngineListener {
-            override fun onSessionStarted(sessionId: String) {
-                postStatus(getString(R.string.readout_watching))
+            override fun onDecision(state: GameState, decision: Decision) {
+                // A would-be Stop (unknown screen, card mismatch, interruption) is
+                // not an end here — it just means there is no game to read right
+                // now, so show "Paused" and keep observing (the loop resumes).
+                mainHandler.post {
+                    if (decision is Decision.Stop) showPaused() else showReadout(state, decision)
+                }
             }
 
-            override fun onDecision(state: GameState, decision: Decision) {
-                mainHandler.post { showReadout(state, decision) }
+            override fun onStopped(outcome: EngineOutcome) {
+                mainHandler.post { showPaused() }
             }
         }
 
@@ -196,18 +205,46 @@ class FloatingControlService : LifecycleService() {
         }
     }
 
-    private fun postStatus(text: String) {
-        mainHandler.post { statusView?.text = text }
-    }
-
     /** Fill the live readout panel (main thread): what the Eyes see and the would-be move. */
     private fun showReadout(state: GameState, decision: Decision) {
         binding.status.text = ""
         binding.stateChip.text = screenLabel(state.screen)
+        tintChip(state.screen)
         binding.balanceValue.text = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: "—"
         binding.rowValue.text = state.rowsClimbed.toString()
         binding.ladderValue.text = getString(R.string.readout_ladder, state.readCashOuts?.size ?: 0)
         binding.moveText.text = describe(decision)
+    }
+
+    /** Colour the screen chip by outcome: gold for a win, red for a loss, else neutral. */
+    private fun tintChip(screen: ScreenKind) {
+        val (bgAttr, fgAttr) = when (screen) {
+            ScreenKind.REVEALED_WIN ->
+                MaterialR.attr.colorTertiaryContainer to MaterialR.attr.colorOnTertiaryContainer
+            ScreenKind.REVEALED_LOSS ->
+                MaterialR.attr.colorErrorContainer to MaterialR.attr.colorOnErrorContainer
+            else ->
+                MaterialR.attr.colorPrimaryContainer to MaterialR.attr.colorOnPrimaryContainer
+        }
+        binding.stateChip.backgroundTintList =
+            ColorStateList.valueOf(MaterialColors.getColor(binding.stateChip, bgAttr))
+        binding.stateChip.setTextColor(MaterialColors.getColor(binding.stateChip, fgAttr))
+    }
+
+    /**
+     * No game to read right now (unknown screen, mismatch, interruption, or the
+     * user paused): show a calm, neutral "Paused" state rather than scary stop
+     * text. The loop keeps observing and resumes on the next good read.
+     */
+    private fun showPaused() {
+        binding.stateChip.text = getString(R.string.screen_paused)
+        binding.stateChip.backgroundTintList =
+            ColorStateList.valueOf(MaterialColors.getColor(binding.stateChip, MaterialR.attr.colorSurfaceVariant))
+        binding.stateChip.setTextColor(MaterialColors.getColor(binding.stateChip, MaterialR.attr.colorOnSurfaceVariant))
+        binding.balanceValue.text = DASH
+        binding.rowValue.text = DASH
+        binding.ladderValue.text = getString(R.string.readout_paused_note)
+        binding.moveText.text = getString(R.string.readout_paused_waiting)
     }
 
     private fun screenLabel(screen: ScreenKind): String = getString(
@@ -277,7 +314,8 @@ class FloatingControlService : LifecycleService() {
         binding.pauseButton.contentDescription =
             getString(if (paused) R.string.overlay_resume else R.string.overlay_pause)
         if (paused) {
-            statusView?.text = getString(R.string.eyes_paused, recorder?.frameCount ?: 0)
+            showPaused()
+            binding.status.text = getString(R.string.eyes_paused, recorder?.frameCount ?: 0)
         }
     }
 
@@ -403,6 +441,7 @@ class FloatingControlService : LifecycleService() {
         private const val RESTART_DELAY_MS = 600L
 
         private const val CARD_NAME = "Apple of Fortune"
+        private const val DASH = "—"
 
         // The collapsed bubble's eye blinks with a random pause in this range.
         private const val BLINK_MIN_MS = 1_000L

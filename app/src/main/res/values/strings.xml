@@ -49,6 +49,9 @@
     <string name="screen_loss">Loss</string>
     <string name="screen_unknown">Unknown</string>
     <string name="screen_interrupted">Interrupted</string>
+    <string name="screen_paused">Paused</string>
+    <string name="readout_paused_note">no game on screen</string>
+    <string name="readout_paused_waiting">waiting…</string>
     <string name="readout_would_start">start a round</string>
     <string name="readout_would_pick">pick tile %1$s</string>
     <string name="readout_would_cashout">cash out</string>
@@ -78,5 +81,15 @@
 
     <!-- History / Summary -->
     <string name="history_title">History</string>
+    <string name="history_subtitle">Your past sessions</string>
+    <string name="history_empty_title">No sessions yet</string>
+    <string name="history_empty_body">Your plays will show up here.</string>
+    <string name="history_stat_rounds">Rounds</string>
+    <string name="history_stat_profit">Profit</string>
+    <string name="history_stopped">Stopped: %1$s</string>
     <string name="summary_title">Summary</string>
+    <string name="summary_subtitle">%1$s session</string>
+    <string name="summary_stat_frames">Frames</string>
+    <string name="summary_stat_duration">Duration</string>
+    <string name="summary_stat_mode">Mode</string>
 </resources>

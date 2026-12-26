@@ -29,15 +29,12 @@ class SummaryActivity : AppCompatActivity() {
         val stopped = intent.getLongExtra(EXTRA_STOPPED, 0L)
         intent.getStringExtra(EXTRA_DIR)?.let { recordingDir = File(it) }
 
-        binding.content.text = buildString {
-            if (frames > 0) {
-                appendLine(getString(R.string.summary_frames_saved, frames, duration(started, stopped)))
-            } else {
-                appendLine(getString(R.string.summary_none))
-            }
-            appendLine()
-            append(getString(R.string.sign_off))
-        }
+        val mode = modeLabel(intent.getStringExtra(EXTRA_MODE))
+        binding.summarySubtitle.text = getString(R.string.summary_subtitle, mode)
+        binding.statFrames.text = frames.toString()
+        binding.statDuration.text = duration(started, stopped)
+        binding.statMode.text = mode
+        binding.signOff.text = getString(R.string.sign_off)
 
         if (recordingDir == null || frames <= 0) {
             binding.exportButton.isEnabled = false
@@ -51,6 +48,12 @@ class SummaryActivity : AppCompatActivity() {
             }
         }
         binding.quitButton.setOnClickListener { finishAffinity() }
+    }
+
+    private fun modeLabel(raw: String?): String = when (raw) {
+        "LIVE" -> getString(R.string.mode_live)
+        "REPLAY" -> getString(R.string.mode_replay)
+        else -> getString(R.string.mode_watch)
     }
 
     private fun duration(startMs: Long, stopMs: Long): String {
