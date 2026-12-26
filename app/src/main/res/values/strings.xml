@@ -26,7 +26,6 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_open">Open settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_section_diagnostics">DIAGNOSTICS</string>
     <string name="settings_record_all_title">Record entire session</string>
@@ -34,10 +33,6 @@
     <string name="settings_record_all_note">Off by default: normally only recognised gameplay is recorded, so other apps you switch to are never saved. Turn this on only when you want to share a complete session.</string>
 
     <!-- Setup -->
-    <string name="setup_title">Setup</string>
-    <string name="setup_card">Game card</string>
-    <string name="setup_mode">Mode</string>
-    <string name="setup_rules">Rules</string>
     <string name="start">Start session</string>
 
     <string name="setup_game_label">GAME</string>
@@ -56,18 +51,11 @@
     <string name="rule_max_rounds">Max rounds</string>
     <string name="rule_daily_loss">Daily loss limit</string>
 
-    <string name="setup_start_todo">Session start is coming next — this build is the setup screen only.</string>
-
     <!-- Floating control (spec §9) -->
     <string name="control_stop">Stop</string>
     <string name="eyes_starting">Starting the Eyes…</string>
-    <string name="eyes_watching">Watching — %1$d×%2$d\n%3$d frames · %4$.1f fps</string>
-    <string name="eyes_recording">Recording — %1$d×%2$d\n%3$d frames saved · %4$.1f fps</string>
-    <string name="eyes_paused">Paused · %1$d frames saved</string>
-    <string name="readout_watching">Watching the screen…</string>
     <string name="readout_stat_balance">Balance</string>
     <string name="readout_stat_row">Row</string>
-    <string name="readout_ladder">ladder %1$d read</string>
     <string name="readout_move_label">Would</string>
     <string name="screen_ready">Ready</string>
     <string name="screen_picking">Picking</string>
@@ -76,11 +64,6 @@
     <string name="screen_unknown">Unknown</string>
     <string name="screen_interrupted">Interrupted</string>
     <string name="screen_paused">Paused</string>
-    <string name="readout_paused_note">no game on screen</string>
-    <string name="readout_paused_waiting">waiting…</string>
-    <string name="readout_recording">Recording…</string>
-    <string name="readout_paused_status">Paused</string>
-    <string name="readout_no_frame">No screen</string>
     <string name="readout_would_start">start a round</string>
     <string name="readout_would_pick">pick tile %1$s</string>
     <string name="readout_would_cashout">cash out</string>
