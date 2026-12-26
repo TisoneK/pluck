@@ -17,7 +17,6 @@ import com.pluck.app.databinding.ActivitySetupBinding
 import com.pluck.app.record.RecordingExport
 import com.pluck.app.record.exportRecording
 import com.pluck.app.ui.overlay.FloatingControlService
-import com.pluck.app.ui.settings.SettingsActivity
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Rules
 
@@ -80,9 +79,6 @@ class SetupActivity : AppCompatActivity() {
 
         binding.startButton.setOnClickListener { onStartClicked() }
         binding.exportButton.setOnClickListener { onExportClicked() }
-        binding.settingsButton.setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        }
 
         showLastCrashIfAny()
     }

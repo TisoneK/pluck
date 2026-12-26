@@ -1,8 +1,10 @@
 package com.pluck.app.ui.history
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
-import androidx.appcompat.app.AppCompatActivity
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.color.MaterialColors
 import com.pluck.app.R
@@ -20,21 +22,30 @@ import java.util.Locale
 import com.google.android.material.R as MaterialR
 
 /**
- * Past sessions (spec §9): a card list read from the persistent logbook, with a
- * friendly empty state until plays are recorded.
+ * History tab (spec §9): past sessions from the persistent logbook, with a
+ * friendly empty state until plays are recorded. Reuses the History layout; the
+ * standalone activity was folded into this fragment under the bottom nav.
  */
-class HistoryActivity : AppCompatActivity() {
+class HistoryFragment : Fragment() {
 
-    private lateinit var binding: ActivityHistoryBinding
+    private var _binding: ActivityHistoryBinding? = null
+    private val binding get() = _binding!!
     private val whenFormat = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityHistoryBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = ActivityHistoryBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        val logbook = RoomLogbook(LogbookDatabase.get(this).logbookDao())
-        lifecycleScope.launch { render(logbook.recentSessions(RECENT_LIMIT)) }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val logbook = RoomLogbook(LogbookDatabase.get(requireContext()).logbookDao())
+        viewLifecycleOwner.lifecycleScope.launch {
+            render(logbook.recentSessions(RECENT_LIMIT))
+        }
     }
 
     private fun render(sessions: List<SessionRecord>) {
@@ -81,6 +92,11 @@ class HistoryActivity : AppCompatActivity() {
 
     private fun reasonLabel(reason: StopReason): String =
         reason.name.lowercase(Locale.getDefault()).replace('_', ' ')
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 
     private companion object {
         const val RECENT_LIMIT = 50

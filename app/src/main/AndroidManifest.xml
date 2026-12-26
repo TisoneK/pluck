@@ -16,9 +16,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Pluck">
 
-        <!-- Setup: pick card, mode, rules (spec §9). Entry point. -->
+        <!-- App shell: bottom nav over Games / History / Settings / About (spec §9). Entry point. -->
         <activity
-            android:name=".ui.setup.SetupActivity"
+            android:name=".ui.main.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -26,14 +26,9 @@
             </intent-filter>
         </activity>
 
-        <!-- History of past sessions (spec §9). -->
+        <!-- Setup: configure a game's rules/mode and start, opened from the Games tab (spec §9). -->
         <activity
-            android:name=".ui.history.HistoryActivity"
-            android:exported="false" />
-
-        <!-- Settings: session-level options incl. full-session diagnostic capture. -->
-        <activity
-            android:name=".ui.settings.SettingsActivity"
+            android:name=".ui.setup.SetupActivity"
             android:exported="false" />
 
         <!-- Why it stopped and the result (spec §9). -->
