@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-25T18:34:19Z_
+_Regenerated: 2026-12-25T23:05:18Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-25)
@@ -15,15 +15,15 @@ _Regenerated: 2026-12-25T18:34:19Z_
 - Full params: `memory/workflows/active.md`
 
 ## Office — who's in, right now
-- **Baraka** (OF01SS02) — Working — Scaffold the Pluck Android project structure from spec v1
+(office empty — no live roster rows)
 
 ## Current task
 (idle — no task recorded)
 
 ## Backlog — High priority (the top of the queue)
-(none)
+| B-2026-12-25-1 | Show an end-of-session Summary when a session stops (why it stopped + result), per spec §9 — right now stopping the service just closes with nothing shown. |
 
-_0 medium, 0 low priority row(s) — see tasks/backlog.md_
+_2 medium, 0 low priority row(s) — see tasks/backlog.md_
 
 ## Logs at a glance — open only if your task touches these
 - flaws/log.md (protocol/.context_ledger friction): 5 entries, last added 2026-12-25
