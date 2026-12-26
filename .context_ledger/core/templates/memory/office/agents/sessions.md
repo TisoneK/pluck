@@ -34,3 +34,10 @@ re-seeded into the new office explicitly, and nothing else carries over.
 - Removed the "LIVE" chip on the game list card; tightened Setup spacing (compact by default).
 - Earlier this turn also shipped: vc40 clean game card, vc41 setup redesign, vc42 status-bar inset + cash-out label, vc43 recording controls/autosave.
 - Still pending: build the Replay feature (reuse the autosaved recording).
+
+## 2026-12-26 — Replay feature (vc45/0.5.30)
+- Replay (spec §6): new ReplayActivity runs the real PluckEngine in Mode.REPLAY over ReplayScreenReader + RecognizingEyes with NoOpHands — no capture, no taps, no money.
+- Steps a saved Watch recording's frames at a watchable pace; shows each frame, the Eyes' screen-state read, and the Brain's would-be decision (start/pick/cash-out/wait/stop); pause/resume + frame counter; ends cleanly when frames run out.
+- confirmReads=1 / minConfidence=0 so each deduped frame yields one decision.
+- Setup → Replay now opens the latest recording, or a chooser when several exist; nudges to Watch first if none.
+- Pending: owner to run LIVE taps on a non-managed device, then build + merge to main (first merge for this branch; confirm PR vs direct).
