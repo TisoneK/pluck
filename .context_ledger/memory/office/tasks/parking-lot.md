@@ -65,6 +65,7 @@ out of the queue, not into the void.
 | ID | Summary |
 |----|---------|
 | P-2026-12-23-3 | Deferred until there is code: `workflows/gates.conf` lists no project commands and hybrid discovery finds none, so every pre-commit gate passes with a NOTICE — add the lint / typecheck / test / build lines once `pluck` has a manifest |
+| P-2026-12-26-3 | Blocked on the owner's on-device recordings (this cloud session has no device, so nothing on the recognition/LIVE line can be on-device-verified — only against the 8 committed fixtures). Needed from the owner: Settings → "Record entire session" → play a run through win AND loss → Stop → Export, ideally one in LIGHT and one in DARK theme (device is dark; fixtures may be another theme). Unblocks: (a) confirm/retune win/loss classification for the device theme — see B-2026-12-26-6; (b) LIVE tap landing — `AppleOfFortuneTapPlan.tapFor` stays a stub and the card stays DRAFT until a real run confirms taps, see P-2026-12-26-2; (c) lobby account-balance OCR (outside the board) — separate target, deferred. Resume the recognition/LIVE work once recordings arrive. |
 
 ## Someday
 
