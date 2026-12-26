@@ -1,0 +1,89 @@
+package com.pluck.vision
+
+import com.pluck.core.model.CashOut
+import com.pluck.core.model.Money
+import com.pluck.core.model.ScreenKind
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AppleOfFortuneReaderTest {
+
+    private val fullLadder =
+        listOf(1.23, 1.54, 1.93, 2.41, 4.02, 6.71, 11.18, 27.97, 69.93, 349.68)
+    private val cardCashOuts = fullLadder.mapIndexed { i, m -> CashOut(i + 1, m) }
+
+    /** Ladder labels in the left column, row 1 (first) lowest on screen. */
+    private fun labelColumn(bottomToTop: List<Double>): List<TextBox> =
+        bottomToTop.mapIndexed { i, m ->
+            val y = 0.80 - i * 0.06
+            TextBox("x $m", left = 0.04, top = y - 0.02, right = 0.26, bottom = y + 0.02)
+        }
+
+    private fun money(text: String, cx: Double, cy: Double) =
+        TextBox(text, left = cx - 0.1, top = cy - 0.02, right = cx + 0.1, bottom = cy + 0.02)
+
+    @Test fun aligned_picking_reads_rows_ladder_and_keeps_confidence() {
+        val boxes = labelColumn(fullLadder) +
+            money("4 KSh", cx = 0.40, cy = 0.96) +      // stake
+            money("4.92 KSh", cx = 0.50, cy = 0.87)     // current winnings
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.PICKING, 0.9), boxes, cardCashOuts,
+        )
+        assertEquals(1, parsed.state.rowsClimbed)               // 4.92 / 4.00 = x1.23 = row 1
+        assertEquals(Money.cents(400), parsed.state.stake)
+        assertEquals(10, parsed.state.readCashOuts?.size)
+        assertEquals(CashOut(1, 1.23), parsed.state.readCashOuts?.first())
+        assertEquals(0.9, parsed.confidence, 1e-9)
+    }
+
+    @Test fun winnings_are_not_picked_from_the_ladder_column() {
+        // A decoy ladder label sits at the winnings height but in the left column.
+        val boxes = listOf(
+            TextBox("x 9.99", left = 0.04, top = 0.85, right = 0.26, bottom = 0.89),
+            money("4 KSh", cx = 0.40, cy = 0.96),
+            money("4.92 KSh", cx = 0.55, cy = 0.87),
+        )
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.PICKING, 0.9), boxes, cardCashOuts,
+        )
+        // Row comes from 4.92 (row 1), not from the decoy 9.99 in the left column.
+        assertEquals(1, parsed.state.rowsClimbed)
+    }
+
+    @Test fun row_is_unknown_without_a_read_stake() {
+        val boxes = labelColumn(fullLadder) + money("4.92 KSh", cx = 0.50, cy = 0.87)
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.PICKING, 0.9), boxes, cardCashOuts,
+        )
+        assertNull(parsed.state.stake)
+        assertEquals(0, parsed.state.rowsClimbed) // never guessed from a default stake
+    }
+
+    @Test fun unaligned_ladder_on_a_play_screen_lowers_confidence() {
+        val boxes = labelColumn(listOf(1.50, 2.00, 3.00)) // not a slice of the card ladder
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.PICKING, 0.9), boxes, cardCashOuts,
+        )
+        assertTrue("confidence ${parsed.confidence}", parsed.confidence <= 0.4)
+    }
+
+    @Test fun unaligned_ladder_on_a_result_screen_keeps_confidence() {
+        val boxes = labelColumn(listOf(1.50, 2.00, 3.00))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.REVEALED_WIN, 0.9), boxes, cardCashOuts,
+        )
+        // Result screens are recorded, not acted on, so a dim/garbled ladder must
+        // not block confirming the win.
+        assertEquals(0.9, parsed.confidence, 1e-9)
+    }
+
+    @Test fun unknown_board_passes_through() {
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.UNKNOWN, 0.8), labelColumn(fullLadder), cardCashOuts,
+        )
+        assertEquals(ScreenKind.UNKNOWN, parsed.state.screen)
+        assertEquals(0.8, parsed.confidence, 1e-9)
+    }
+}

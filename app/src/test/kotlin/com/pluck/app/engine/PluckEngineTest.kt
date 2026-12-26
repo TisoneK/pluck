@@ -1,0 +1,115 @@
+package com.pluck.app.engine
+
+import com.pluck.app.card.CardBinding
+import com.pluck.app.eyes.Eyes
+import com.pluck.app.eyes.Frame
+import com.pluck.app.eyes.Reading
+import com.pluck.app.eyes.ScreenRecognizer
+import com.pluck.app.hands.Hands
+import com.pluck.app.hands.Tap
+import com.pluck.app.hands.TapPlan
+import com.pluck.cards.appleoffortune.AppleOfFortuneCard
+import com.pluck.core.logbook.Logbook
+import com.pluck.core.logbook.RoundRecord
+import com.pluck.core.logbook.SessionRecord
+import com.pluck.core.model.Decision
+import com.pluck.core.model.GameState
+import com.pluck.core.model.Mode
+import com.pluck.core.model.Money
+import com.pluck.core.model.RoundResult
+import com.pluck.core.model.Rules
+import com.pluck.core.model.ScreenKind
+import com.pluck.core.model.StopReason
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * Exercises the self-correcting loop end-to-end (ADR-1) with canned readings —
+ * no device, because the engine reads through [Eyes], not a Bitmap frame.
+ */
+class PluckEngineTest {
+
+    private fun reading(screen: ScreenKind, confidence: Double = 0.9) =
+        Reading(GameState(screen = screen), confidence)
+
+    private fun engine(
+        eyes: Eyes,
+        logbook: Logbook,
+        mode: Mode = Mode.REPLAY,
+        clarifyBudget: Int = 8,
+    ) = PluckEngine(
+        mode = mode,
+        rules = Rules.APPLE_OF_FORTUNE_DEFAULTS.copy(cashOutRow = 1),
+        binding = FakeBinding(),
+        eyes = eyes,
+        hands = FakeHands(),
+        logbook = logbook,
+        pollDelayMillis = 0,
+        clarifyBudget = clarifyBudget,
+    )
+
+    @Test fun confirms_reads_plays_a_round_and_records_the_win() = runTest {
+        // Each screen appears twice so the confirm gate (needed=2) accepts it.
+        val eyes = QueueEyes(
+            listOf(
+                reading(ScreenKind.READY), reading(ScreenKind.READY),
+                reading(ScreenKind.PICKING), reading(ScreenKind.PICKING),
+                reading(ScreenKind.REVEALED_WIN), reading(ScreenKind.REVEALED_WIN),
+            ),
+        )
+        val logbook = FakeLogbook()
+
+        val outcome = engine(eyes, logbook).run()
+
+        assertEquals(EngineOutcome.Finished, outcome)
+        assertEquals(1, logbook.rounds.size)
+        assertEquals(RoundResult.WIN, logbook.rounds.first().result)
+    }
+
+    @Test fun stops_when_the_screen_never_confirms() = runTest {
+        // Low-confidence reads never confirm; past the clarify budget the loop
+        // gives up rather than acting on a screen it could not pin down.
+        val eyes = QueueEyes(List(6) { reading(ScreenKind.PICKING, confidence = 0.2) })
+
+        val outcome = engine(eyes, FakeLogbook(), clarifyBudget = 3).run()
+
+        assertEquals(EngineOutcome.Stopped(StopReason.UNKNOWN_SCREEN), outcome)
+    }
+
+    // --- fakes -------------------------------------------------------------
+
+    private class QueueEyes(private val readings: List<Reading>) : Eyes {
+        private var i = 0
+        override suspend fun look(): Reading? = readings.getOrNull(i++)
+    }
+
+    private class FakeHands : Hands {
+        override suspend fun tap(tap: Tap): Boolean = true
+    }
+
+    private class FakeLogbook : Logbook {
+        val rounds = mutableListOf<RoundRecord>()
+        override suspend fun startSession(record: SessionRecord): String = "s1"
+        override suspend fun recordRound(record: RoundRecord) { rounds += record }
+        override suspend fun endSession(
+            sessionId: String,
+            endedAtMillis: Long,
+            profit: Money,
+            reason: StopReason?,
+        ) = Unit
+        override suspend fun dailyProfit(dayStartMillis: Long): Money = Money.ZERO
+        override suspend fun recentSessions(limit: Int): List<SessionRecord> = emptyList()
+    }
+
+    private class FakeBinding : CardBinding {
+        override val card = AppleOfFortuneCard()
+        override val recognizer = object : ScreenRecognizer {
+            override fun recognize(frame: Frame): Reading =
+                error("engine reads through Eyes, not the recognizer directly")
+        }
+        override val tapPlan = object : TapPlan {
+            override fun tapFor(decision: Decision, state: GameState): Tap? = null
+        }
+    }
+}

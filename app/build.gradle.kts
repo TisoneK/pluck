@@ -12,8 +12,8 @@ android {
         applicationId = "com.pluck.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.4.3"
+        versionCode = 15
+        versionName = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -44,6 +44,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(project(":cards"))
+    implementation(project(":vision"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -58,7 +59,10 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    implementation(libs.mlkit.text.recognition)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

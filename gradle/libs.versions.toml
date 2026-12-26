@@ -18,6 +18,9 @@ coroutines = "1.9.0"
 # Persistence (Logbook)
 room = "2.6.1"
 
+# Recognition (Eyes) — bundled, offline on-device OCR
+mlkitText = "16.0.1"
+
 # Testing
 junit = "4.13.2"
 androidxJunit = "1.2.1"
@@ -39,6 +42,8 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
+mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitText" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }

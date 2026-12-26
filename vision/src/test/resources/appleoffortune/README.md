@@ -17,6 +17,15 @@ Frames are 360×788 (half-resolution capture, as the recorder saves them).
 | `03_board_midround_scrolled.jpg` | Mid-round, board scrolled up; row 2 area active, current winnings shown |
 | `04_result_win.jpg` | Win result ("Win / You won …"), full board revealed, Play again / New stake |
 | `05_result_loss.jpg` | Loss result ("Better luck next time"), full board revealed |
+| `06_loading_blank.jpg` | Blank/loading screen (non-gameplay) — must classify UNKNOWN |
+| `07_splash_logo.jpg` | LineBet splash logo (non-gameplay) — must classify UNKNOWN |
+| `08_lobby_sports.jpg` | LineBet sports lobby (non-gameplay) — must classify UNKNOWN |
+
+Fixtures 06–08 are from a second Watch-only session (2026-12-26). They are the
+**negative** cases: a real session spends roughly half its frames outside the
+game (loading, splash, lobby), and the classifier must report UNKNOWN for them
+rather than mistake a dark screen for a win. The guard is the jungle board
+background, which only the game screens have.
 
 ## What these confirm about the game
 

@@ -2,14 +2,21 @@ package com.pluck.app.card.appleoffortune
 
 import com.pluck.app.card.CardBinding
 import com.pluck.app.eyes.Frame
+import com.pluck.app.eyes.Reading
 import com.pluck.app.eyes.ScreenRecognizer
+import com.pluck.app.eyes.ocr.MlKitTextReader
+import com.pluck.app.eyes.ocr.TextReader
+import com.pluck.app.eyes.vision.BitmapImage
 import com.pluck.app.hands.Tap
 import com.pluck.app.hands.TapPlan
 import com.pluck.cards.appleoffortune.AppleOfFortuneCard
 import com.pluck.core.card.CardStatus
+import com.pluck.core.card.GameCard
 import com.pluck.core.model.Decision
 import com.pluck.core.model.GameState
 import com.pluck.core.model.ScreenKind
+import com.pluck.vision.AppleOfFortuneReader
+import com.pluck.vision.AppleOfFortuneVision
 
 /**
  * Android binding for Apple of Fortune (spec §4): the rule-level
@@ -22,23 +29,28 @@ class AppleOfFortuneBinding : CardBinding {
 
     override val card = AppleOfFortuneCard(status = CardStatus.DRAFT)
 
-    override val recognizer: ScreenRecognizer = AppleOfFortuneRecognizer()
+    override val recognizer: ScreenRecognizer = AppleOfFortuneRecognizer(card = card)
 
     override val tapPlan: TapPlan = AppleOfFortuneTapPlan()
 }
 
 /**
- * Reads an Apple of Fortune frame into a [GameState] using reference images and
- * tap areas (spec §3, §4). STUB: template matching against the card's
- * references is implemented during the §11 bring-up.
+ * Reads an Apple of Fortune frame into a [Reading] (spec §3, §4). A thin Android
+ * adapter: classify the screen from pixels ([AppleOfFortuneVision]), OCR the text
+ * ([TextReader]), then hand both to the pure [AppleOfFortuneReader] for
+ * interpretation (ladder alignment, money, rows, confidence). UNKNOWN screens
+ * skip OCR entirely.
  */
-class AppleOfFortuneRecognizer : ScreenRecognizer {
+class AppleOfFortuneRecognizer(
+    private val card: GameCard = AppleOfFortuneCard(),
+    private val textReader: TextReader = MlKitTextReader(),
+) : ScreenRecognizer {
 
-    override fun recognize(frame: Frame): GameState {
-        // TODO: match reference images to decide the ScreenKind, OCR the balance,
-        //  stake and the three cash-out multipliers, and count rows climbed.
-        //  Until then, report UNKNOWN so the Brain stops rather than guesses.
-        return GameState(screen = ScreenKind.UNKNOWN)
+    override fun recognize(frame: Frame): Reading {
+        val board = AppleOfFortuneVision.classify(BitmapImage(frame.bitmap))
+        val boxes = if (board.screen == ScreenKind.UNKNOWN) emptyList() else textReader.read(frame)
+        val parsed = AppleOfFortuneReader.interpret(board, boxes, card.cashOuts)
+        return Reading(parsed.state, parsed.confidence)
     }
 }
 
