@@ -52,32 +52,17 @@
                 android:contentDescription="@string/overlay_hide" />
         </LinearLayout>
 
-        <!-- The one status line: a dot + a single state word. -->
-        <LinearLayout
+        <!-- The one status line: a single state word, coloured by state
+             (green win · red loss · gold paused · neutral while reading). -->
+        <TextView
+            android:id="@+id/stateText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:id="@+id/stateDot"
-                android:layout_width="9dp"
-                android:layout_height="9dp"
-                android:src="@drawable/ic_rec_dot"
-                android:contentDescription="@null" />
-
-            <TextView
-                android:id="@+id/stateText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="7dp"
-                android:layout_weight="1"
-                android:textAppearance="?attr/textAppearanceLabelLarge"
-                android:textColor="?attr/colorOnSurface"
-                android:textStyle="bold"
-                tools:text="Picking" />
-        </LinearLayout>
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurface"
+            android:textStyle="bold"
+            tools:text="Picking" />
 
         <!-- Balance / Row stats (meaningful only while reading a game) -->
         <LinearLayout

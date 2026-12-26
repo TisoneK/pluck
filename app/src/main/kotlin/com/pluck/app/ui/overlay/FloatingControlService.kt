@@ -25,6 +25,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import androidx.core.content.ContextCompat
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.R as MaterialR
 import com.pluck.app.R
@@ -125,7 +126,7 @@ class FloatingControlService : LifecycleService() {
     private fun startCapture(resultCode: Int, data: Intent) {
         val manager = getSystemService(MediaProjectionManager::class.java)
         val projection = manager.getMediaProjection(resultCode, data) ?: run {
-            renderState(getString(R.string.eyes_unavailable), MaterialR.attr.colorError)
+            renderState(getString(R.string.eyes_unavailable), ContextCompat.getColor(this, R.color.pluck_loss))
             return
         }
         projection.registerCallback(object : MediaProjection.Callback() {
@@ -230,7 +231,7 @@ class FloatingControlService : LifecycleService() {
             return
         }
         lastGoodReadMs = System.currentTimeMillis()
-        renderState(screenLabel(state.screen), dotAttr(state.screen))
+        renderState(screenLabel(state.screen), stateColor(state.screen))
         tintBubble(state.screen)
         // Keep the last good balance if this frame missed it, so it doesn't blink.
         state.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
@@ -255,7 +256,7 @@ class FloatingControlService : LifecycleService() {
      * keeps observing and resumes on the next good read.
      */
     private fun showPaused() {
-        renderState(getString(R.string.screen_paused), MaterialR.attr.colorOutline)
+        renderState(getString(R.string.screen_paused), stateColor(null))
         tintBubble(null)
         // Hold the last-known balance/row rather than wiping them to dashes: when
         // paused or stepped out of the game, the last good values are still the
@@ -285,18 +286,22 @@ class FloatingControlService : LifecycleService() {
             ColorStateList.valueOf(MaterialColors.getColor(binding.bubbleEye, fgAttr))
     }
 
-    /** Set the single status line: the state word and the dot's colour. */
-    private fun renderState(text: String, dotColorAttr: Int) {
+    /** Set the single status line: the state word, coloured to signal the state. */
+    private fun renderState(text: String, color: Int) {
         binding.stateText.text = text
-        binding.stateDot.imageTintList =
-            ColorStateList.valueOf(MaterialColors.getColor(binding.stateDot, dotColorAttr))
+        binding.stateText.setTextColor(color)
     }
 
-    /** The status dot's colour: gold for a win, red for a loss, else emerald (reading). */
-    private fun dotAttr(screen: ScreenKind): Int = when (screen) {
-        ScreenKind.REVEALED_WIN -> MaterialR.attr.colorTertiary
-        ScreenKind.REVEALED_LOSS -> MaterialR.attr.colorError
-        else -> MaterialR.attr.colorPrimary
+    /**
+     * The status word's colour conveys the state (the dot is gone): green win,
+     * red loss, gold paused / no-game, neutral while actively reading.
+     */
+    private fun stateColor(screen: ScreenKind?): Int = when (screen) {
+        ScreenKind.REVEALED_WIN -> ContextCompat.getColor(this, R.color.pluck_win)
+        ScreenKind.REVEALED_LOSS -> ContextCompat.getColor(this, R.color.pluck_loss)
+        null, ScreenKind.UNKNOWN, ScreenKind.INTERRUPTED ->
+            ContextCompat.getColor(this, R.color.pluck_gold)
+        else -> MaterialColors.getColor(binding.stateText, MaterialR.attr.colorOnSurface)
     }
 
     /** The would-be move as text, or null when there is nothing to tap (wait / stop). */
@@ -326,7 +331,10 @@ class FloatingControlService : LifecycleService() {
         // Activity, so wrap it explicitly.
         val themed = ContextThemeWrapper(this, R.style.Theme_Pluck)
         binding = ViewFloatingControlBinding.inflate(LayoutInflater.from(themed))
-        renderState(getString(R.string.eyes_starting), MaterialR.attr.colorOutline)
+        renderState(
+            getString(R.string.eyes_starting),
+            MaterialColors.getColor(binding.stateText, MaterialR.attr.colorOnSurface),
+        )
         // Placeholder until the first good read; thereafter the stats hold their
         // last-known values even through pauses and non-game screens.
         binding.balanceValue.text = DASH

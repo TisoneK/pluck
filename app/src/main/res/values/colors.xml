@@ -29,4 +29,10 @@
     <color name="md_surface_container_high">#E6EEE7</color>
     <color name="md_outline">#707973</color>
     <color name="md_outline_variant">#BFC9C0</color>
+
+    <!-- Overlay status / winnings semantics (same in light & dark): win green,
+         loss red, paused gold. Chosen to read on the overlay's surface. -->
+    <color name="pluck_win">#4CD98B</color>
+    <color name="pluck_loss">#FF5A5F</color>
+    <color name="pluck_gold">#F0A92B</color>
 </resources>

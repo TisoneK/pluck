@@ -41,7 +41,7 @@
     <string name="rules_lock_note">Rules lock once a session starts. Pluck never raises your stake or chases losses.</string>
 
     <string name="mode_replay">Replay</string>
-    <string name="mode_watch">Watch-only</string>
+    <string name="mode_watch">Watch</string>
     <string name="mode_live">Live</string>
 
     <string name="rule_stake">Stake</string>
