@@ -70,6 +70,7 @@ Full spec: `.context_ledger/core/schemas/ledger-schema.md` →
 | ID | Summary |
 |----|---------|
 | B-2026-12-25-2 | Add a copy-to-clipboard icon and/or export to the cash/logbook view (History/Summary) so session results can be copied or exported off the phone. (Export/share + save-to-device done; copy-to-clipboard on a cash log still open once a logbook exists.) |
+| B-2026-12-26-2 | Replay harness for feature verification: a `ScreenReader` that feeds a recorded session's saved frames so `PluckEngine` (REPLAY mode) can be driven over real screens and the classified sequence/outcomes asserted. Lets every recognition change be re-verified against real data. Repo fixtures are only 8 masked frames; full-session replay runs from the raw uploaded zips locally, not CI. |
 
 ### Low Priority
 
