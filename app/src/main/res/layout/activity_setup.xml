@@ -52,6 +52,15 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
+                    <ImageView
+                        android:id="@+id/cardLogo"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="@drawable/bg_game_logo"
+                        android:padding="6dp"
+                        android:importantForAccessibility="no" />
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

@@ -37,14 +37,11 @@ class GamesFragment : Fragment() {
         for (cardBinding in CardRegistry.all()) {
             val card = cardBinding.card
             val row = ItemGameCardBinding.inflate(inflater, binding.gamesList, false)
+            // Clean list card: logo + name + status. The specs, cash-outs, mode
+            // and rules live on the game's own screen (Setup), not the list.
+            row.gameLogo.setImageResource(cardBinding.iconRes)
             row.gameName.text = card.name
             row.gameStatus.text = statusLabel(card)
-            row.gameSpecs.text =
-                "${card.tilesPerRow} tiles × ${card.rows} rows · min ${card.minStake}"
-            row.gameCashouts.text = card.cashOuts.joinToString(
-                prefix = "Cash-outs  ",
-                separator = " · ",
-            ) { "×%.2f".format(it.multiplier) }
             row.gameCardRoot.setOnClickListener {
                 startActivity(Intent(requireContext(), SetupActivity::class.java))
             }

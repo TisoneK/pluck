@@ -40,6 +40,8 @@ class AppleOfFortuneBinding : CardBinding {
     override val recognizer: ScreenRecognizer = AppleOfFortuneRecognizer(card = card)
 
     override val tapPlan: TapPlan = AppleOfFortuneTapPlan()
+
+    override val iconRes: Int = com.pluck.app.R.drawable.ic_apple_fortune
 }
 
 /**

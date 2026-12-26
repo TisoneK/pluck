@@ -15,65 +15,48 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+        <!-- Logo -->
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_game_logo">
 
-            <TextView
-                android:id="@+id/gameName"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:textStyle="bold"
-                tools:text="Apple of Fortune" />
+            <ImageView
+                android:id="@+id/gameLogo"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                tools:src="@drawable/ic_apple_fortune" />
+        </FrameLayout>
 
-            <TextView
-                android:id="@+id/gameStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_state_chip"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                tools:text="Draft" />
-        </LinearLayout>
-
+        <!-- Name -->
         <TextView
-            android:id="@+id/gameSpecs"
-            android:layout_width="match_parent"
+            android:id="@+id/gameName"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:layout_weight="1"
+            android:layout_marginStart="16dp"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
             android:textColor="?attr/colorOnPrimaryContainer"
-            android:alpha="0.85"
-            tools:text="5 tiles × 9 rows · min 1" />
+            android:textStyle="bold"
+            tools:text="Apple of Fortune" />
 
+        <!-- Status -->
         <TextView
-            android:id="@+id/gameCashouts"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnPrimaryContainer"
-            android:alpha="0.7"
-            tools:text="Cash-outs  ×1.50 · ×2.00 · ×3.00" />
-
-        <TextView
-            android:id="@+id/gameCta"
+            android:id="@+id/gameStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="@string/games_setup_cta"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorPrimary"
-            android:textStyle="bold" />
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_state_chip"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnPrimaryContainer"
+            tools:text="Live" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

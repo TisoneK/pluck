@@ -52,8 +52,10 @@ class SetupActivity : AppCompatActivity() {
         binding = ActivitySetupBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val card = CardRegistry.all().first().card
+        val cardBinding = CardRegistry.all().first()
+        val card = cardBinding.card
 
+        binding.cardLogo.setImageResource(cardBinding.iconRes)
         binding.cardName.text = card.name
         binding.cardStatus.text = card.status.name.lowercase()
             .replaceFirstChar { it.uppercase() }
