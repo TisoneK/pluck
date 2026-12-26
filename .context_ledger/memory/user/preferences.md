@@ -48,6 +48,7 @@ Format: - <preference> — <how to apply it> (provenance, YYYY-MM-DD)
 
 - Handle credentials the way the Context Ledger prescribes: a pasted PAT is a transient `GIT_TOKEN` / a gitignored `memory/secrets/` file — never a tracked file, never echoed back, rotated after the session (stated, 2026-12-23)
 - Not adopted unless the user states it here: the user's other ledger (gvi-agents) records a feature-branch → PR delivery flow carried through autonomously, a direct honest critique, and "prove it doesn't break `main` before merging". pluck has no code yet and no branch workflow was stated for it, so the protocol default (push to `main` after each commit) applies (cross-project observation, 2026-12-23 — not binding)
+- When delivering a build, follow the **verified delivery protocol** in `system/environments.md` (don't improvise): APK on the working branch under `downloads/` (`git add -f`, not `main`), raw URL form `https://raw.githubusercontent.com/TisoneK/pluck/<branch>/downloads/<name>.apk`, verified with `curl -sIL` (expect `HTTP 200` + `content-type: application/octet-stream`) before sending. Present that link in the reply (not only the attached file) in a **fenced code block on its own** (a copy box), never inline backticks, and tell the user to **paste it into a real browser** — clicking it inside the Claude app 404s against the `countdown` primary repo (correction, 2026-12-26)
 
 ## Communication
 
