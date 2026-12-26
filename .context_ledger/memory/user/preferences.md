@@ -48,7 +48,7 @@ Format: - <preference> — <how to apply it> (provenance, YYYY-MM-DD)
 
 - Handle credentials the way the Context Ledger prescribes: a pasted PAT is a transient `GIT_TOKEN` / a gitignored `memory/secrets/` file — never a tracked file, never echoed back, rotated after the session (stated, 2026-12-23)
 - Not adopted unless the user states it here: the user's other ledger (gvi-agents) records a feature-branch → PR delivery flow carried through autonomously, a direct honest critique, and "prove it doesn't break `main` before merging". pluck has no code yet and no branch workflow was stated for it, so the protocol default (push to `main` after each commit) applies (cross-project observation, 2026-12-23 — not binding)
-- When delivering a build, always present the APK **download link** in the reply, not only the attached file — the raw GitHub URL of the versioned APK under `downloads/` on the working branch: `https://github.com/TisoneK/pluck/raw/<branch>/downloads/Pluck-<versionName>-vc<versionCode>-debug.apk` (correction, 2026-12-26)
+- When delivering a build, always present the APK **download link** in the reply, not only the attached file, and put it in a **fenced code block on its own** (a copy box), never inline backticks — the raw GitHub URL of the versioned APK under `downloads/` on the working branch, form `https://github.com/TisoneK/pluck/raw/<branch>/downloads/Pluck-<versionName>-vc<versionCode>-debug.apk` (correction, 2026-12-26)
 
 ## Communication
 
