@@ -66,7 +66,7 @@
     <string name="screen_unknown">Unknown</string>
     <string name="screen_interrupted">Interrupted</string>
     <string name="screen_paused">Paused</string>
-    <string name="screen_watching">Watching…</string>
+    <string name="screen_watching">Waiting…</string>
     <string name="readout_would_start">start a round</string>
     <string name="readout_would_pick">pick tile %1$s</string>
     <string name="readout_would_cashout">cash out</string>
