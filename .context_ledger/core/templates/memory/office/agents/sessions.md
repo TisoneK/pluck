@@ -22,3 +22,8 @@ re-seeded into the new office explicitly, and nothing else carries over.
 - **Notes:** .context_ledger/memory/office/sessions/<date>-<N>/notes.md  (or "none")
 - **Report:** .context_ledger/memory/office/reviews/YYYY-MM-DD-review.md
 -->
+
+## 2026-12-26 — UI polish: clean Games list + redesigned setup
+- vc40/0.5.25: Games list card is now logo + name + status (was verbose tiles/rows/cash-out numbers). Added CardBinding.iconRes; Apple of Fortune gets an apple mark (placeholder). Detail/mode/settings stay on the game screen.
+- vc41/0.5.26: redesigned the game setup screen — hero (logo+name+status), "How it runs" mode selector with a plain-language hint per mode, "Your plan" as two tiles (stake, cash-out), rest behind Game settings. Removed the all-caps labels, the specs dump and the six-row rules table.
+- Context: owner's device blocks accessibility via work policy, so Live taps can't be verified on it; Watch + Show tap targets validates aim without accessibility.
