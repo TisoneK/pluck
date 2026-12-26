@@ -39,7 +39,16 @@
     <string name="eyes_recording">Recording — %1$d×%2$d\n%3$d frames saved · %4$.1f fps</string>
     <string name="eyes_paused">Paused · %1$d frames saved</string>
     <string name="readout_watching">Watching the screen…</string>
-    <string name="readout_panel">Screen: %1$s\nBalance: %2$s\nRow %3$d · ladder %4$d read\nWould: %5$s</string>
+    <string name="readout_stat_balance">Balance</string>
+    <string name="readout_stat_row">Row</string>
+    <string name="readout_ladder">ladder %1$d read</string>
+    <string name="readout_move_label">Would</string>
+    <string name="screen_ready">Ready</string>
+    <string name="screen_picking">Picking</string>
+    <string name="screen_win">Win</string>
+    <string name="screen_loss">Loss</string>
+    <string name="screen_unknown">Unknown</string>
+    <string name="screen_interrupted">Interrupted</string>
     <string name="readout_would_start">start a round</string>
     <string name="readout_would_pick">pick tile %1$s</string>
     <string name="readout_would_cashout">cash out</string>
@@ -61,7 +70,7 @@
     <string name="summary_frames_saved">%1$d frames saved · %2$s</string>
     <string name="summary_none">No frames were recorded this session</string>
     <string name="eyes_unavailable">Screen capture unavailable</string>
-    <string name="overlay_hide">Hide</string>
+    <string name="overlay_hide">Collapse</string>
     <string name="overlay_show">Show Pluck</string>
     <string name="setup_overlay_needed">Allow Pluck to draw over other apps, then tap Start again.</string>
     <string name="setup_replay_todo">Replay needs saved frames — coming after the Eyes.</string>

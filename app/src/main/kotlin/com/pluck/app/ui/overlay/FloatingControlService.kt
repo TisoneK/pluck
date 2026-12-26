@@ -42,6 +42,7 @@ import com.pluck.core.model.Decision
 import com.pluck.core.model.GameState
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Rules
+import com.pluck.core.model.ScreenKind
 import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
@@ -172,7 +173,7 @@ class FloatingControlService : LifecycleService() {
             }
 
             override fun onDecision(state: GameState, decision: Decision) {
-                postStatus(formatReadout(state, decision))
+                mainHandler.post { showReadout(state, decision) }
             }
         }
 
@@ -199,19 +200,26 @@ class FloatingControlService : LifecycleService() {
         mainHandler.post { statusView?.text = text }
     }
 
-    /** A compact live readout for the overlay: what the Eyes see and the would-be move. */
-    private fun formatReadout(state: GameState, decision: Decision): String {
-        val balance = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: "—"
-        val ladder = state.readCashOuts?.size ?: 0
-        return getString(
-            R.string.readout_panel,
-            state.screen.name,
-            balance,
-            state.rowsClimbed,
-            ladder,
-            describe(decision),
-        )
+    /** Fill the live readout panel (main thread): what the Eyes see and the would-be move. */
+    private fun showReadout(state: GameState, decision: Decision) {
+        binding.status.text = ""
+        binding.stateChip.text = screenLabel(state.screen)
+        binding.balanceValue.text = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: "—"
+        binding.rowValue.text = state.rowsClimbed.toString()
+        binding.ladderValue.text = getString(R.string.readout_ladder, state.readCashOuts?.size ?: 0)
+        binding.moveText.text = describe(decision)
     }
+
+    private fun screenLabel(screen: ScreenKind): String = getString(
+        when (screen) {
+            ScreenKind.READY -> R.string.screen_ready
+            ScreenKind.PICKING -> R.string.screen_picking
+            ScreenKind.REVEALED_WIN -> R.string.screen_win
+            ScreenKind.REVEALED_LOSS -> R.string.screen_loss
+            ScreenKind.INTERRUPTED -> R.string.screen_interrupted
+            ScreenKind.UNKNOWN -> R.string.screen_unknown
+        },
+    )
 
     private fun describe(decision: Decision): String = when (decision) {
         Decision.StartRound -> getString(R.string.readout_would_start)
@@ -276,11 +284,35 @@ class FloatingControlService : LifecycleService() {
     private fun collapse() {
         binding.panel.visibility = View.GONE
         binding.bubble.visibility = View.VISIBLE
+        startBlinking()
     }
 
     private fun expand() {
         binding.bubble.visibility = View.GONE
         binding.panel.visibility = View.VISIBLE
+        stopBlinking()
+    }
+
+    // The collapsed bubble's eye blinks, with a random 1–10s pause between
+    // blinks, so a parked session still feels alive.
+    private val blink = object : Runnable {
+        override fun run() {
+            binding.bubbleEye.animate().alpha(0.1f).setDuration(90L).withEndAction {
+                binding.bubbleEye.animate().alpha(1f).setDuration(110L).start()
+            }.start()
+            mainHandler.postDelayed(this, (BLINK_MIN_MS..BLINK_MAX_MS).random())
+        }
+    }
+
+    private fun startBlinking() {
+        mainHandler.removeCallbacks(blink)
+        mainHandler.postDelayed(blink, (BLINK_MIN_MS..BLINK_MAX_MS).random())
+    }
+
+    private fun stopBlinking() {
+        mainHandler.removeCallbacks(blink)
+        binding.bubbleEye.animate().cancel()
+        binding.bubbleEye.alpha = 1f
     }
 
     /** Make [view] drag the whole overlay; a touch that barely moves fires [onTap]. */
@@ -344,6 +376,7 @@ class FloatingControlService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        mainHandler.removeCallbacks(blink)
         recorder?.finish(modeName, startedAtMs, System.currentTimeMillis(), captureWidth, captureHeight)
         recorder = null
         reader?.close()
@@ -370,6 +403,10 @@ class FloatingControlService : LifecycleService() {
         private const val RESTART_DELAY_MS = 600L
 
         private const val CARD_NAME = "Apple of Fortune"
+
+        // The collapsed bubble's eye blinks with a random pause in this range.
+        private const val BLINK_MIN_MS = 1_000L
+        private const val BLINK_MAX_MS = 10_000L
 
         const val EXTRA_RESULT_CODE = "com.pluck.app.extra.RESULT_CODE"
         const val EXTRA_DATA = "com.pluck.app.extra.DATA"
