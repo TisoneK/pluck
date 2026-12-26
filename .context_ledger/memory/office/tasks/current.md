@@ -9,7 +9,7 @@ entry and backlog before starting.
 - **Session:** 2026-12-26 — Baraka (OF01SS02, resumed) / claude-opus-4-8
 - **Task:** LIVE screen interaction for Apple of Fortune (the Hands / `TapPlan`) —
   the next feature after the overlay-readout + recognition fixing round wrapped.
-- **Status:** LIVE step 1 built & delivered (preview, no taps); gated on owner on-device aim validation before step 2 (real dispatch)
+- **Status:** LIVE step 2 built & delivered (vc37 — real taps wired e2e, behind safety gates); owner to run the on-device verification, then build+merge
 
 ## Fixing round — DONE this session (vc24–vc35, branch `claude/dreamy-newton-5il5ox`)
 Builds + `:vision`/`:app` unit tests + ledger gates pass on every commit; branch-only.
@@ -33,15 +33,29 @@ Automatic geometry + on-device tap-target preview, **no taps dispatched**.
   button, drawn in ratio × own-size so it matches the live screen. Behind Settings toggle
   "Show tap targets" (off by default); cleared on pause/idle and off a board.
 
-## Next — STEP 2 (real dispatch), GATED on owner validating the preview aim
-Only after the owner confirms the markers land on the tiles / button on-device:
-- Change `TapPlan.tapFor` to take geometry; implement `AppleOfFortuneTapPlan` to resolve
-  StartRound / PickTile(col) / CashOut → a `Tap` (ratio × real display size).
-- Wire `AccessibilityHands` dispatch behind §11 gates: card stays DRAFT until owner verifies real
-  taps; refuse CashOut on misaligned ladder (P-2026-12-26-2); couldn't-read ⇒ don't tap (§8);
-  confirm-each-tap-had-effect before the next. Money-affecting; cannot be verified here.
-- If the aim is off, adjust the measured geometry constants first (that's what the preview is for).
-- Build + merge to `main` only once the feature works e2e (owner-confirmed).
+## LIVE interaction — STEP 2 DONE (vc37 / 0.5.22, branch-only, delivered) — real taps wired
+Owner said "wire real tap I will test" (preview step 1 accepted; validating taps directly).
+- `TapPlan.tapFor(decision, state, geometry)` → `RatioPoint?`; `Hands.tap(RatioPoint)`;
+  `PluckAccessibilityService.dispatchTap(RatioPoint)` scales ratio × **real display size**
+  (`getRealMetrics`) — the one place that knows it — so taps land despite the half-res capture.
+- `AppleOfFortuneTapPlan` resolves StartRound→start, PickTile(col)→activeRowTiles[col],
+  CashOut→cashOut; null when not locatable.
+- Engine carries the confirmed reading's `geometry` into `act()`. **Safety:** LIVE + no target ⇒
+  **stop (TAP_NO_EFFECT), never tap a guess** (§8); each tap still confirmed to have had an effect
+  (`awaitEffect`) before the next; a LIVE session never auto-restarts (no re-tap).
+- Service now honours the picked mode (was hardcoded WATCH_ONLY) — LIVE → `AccessibilityHands`.
+- Setup gates LIVE on the accessibility grant (opens settings if off); card cleared to **LIVE**
+  (was DRAFT) so the owner can run it; **Watch stays the default**.
+- Tests: `AppleOfFortuneTapPlanTest` (decision→target) + engine LIVE can't-locate stops w/o tapping.
+
+## Next — owner on-device e2e verification, then build + merge
+- Owner runs Live on LineBet, confirms taps land (start / each tile / cash-out) and the round
+  flow works; if aim is off, adjust geometry constants (RatioPoints in `AppleOfFortuneGeometry`).
+- Once e2e confirmed: build + **merge to `main`** (first merge this branch — confirm PR vs direct
+  per P-2026-12-23-2 if that's still open).
+- Not yet done / watch for: misaligned-ladder CashOut guard (P-2026-12-26-2) is only covered by
+  confirm-gate confidence + can't-locate-stop so far; tile-column spacing & capture→display mapping
+  are the two things only the on-device run can confirm.
 
 ## Still owed / notes
 - OCR robustness pass (ADR-2 planned rows: crop+upscale, multi-frame voting, second-look
