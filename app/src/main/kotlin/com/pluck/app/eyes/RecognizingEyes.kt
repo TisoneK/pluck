@@ -1,6 +1,7 @@
 package com.pluck.app.eyes
 
 import com.pluck.app.record.SessionRecorder
+import com.pluck.core.model.ScreenKind
 import kotlinx.coroutines.delay
 
 /**
@@ -41,8 +42,16 @@ class RecognizingEyes(
 
         val frame = capture() ?: return null
         return try {
-            recorder?.maybeSave(frame, now(), saveIntervalMillis)
-            recognizer.recognize(frame)
+            val reading = recognizer.recognize(frame)
+            // Record only recognised gameplay frames. When the user switches to
+            // another app (or any non-game screen) the capture is an UNKNOWN
+            // screen: we must NOT save it — doing so would write screenshots of
+            // their other apps into the recording. The captured bitmap is
+            // recycled below and never persisted.
+            if (reading.state.screen != ScreenKind.UNKNOWN) {
+                recorder?.maybeSave(frame, now(), saveIntervalMillis)
+            }
+            reading
         } finally {
             frame.bitmap.recycle()
         }
