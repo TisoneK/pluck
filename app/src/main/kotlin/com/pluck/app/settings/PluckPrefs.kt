@@ -2,6 +2,7 @@ package com.pluck.app.settings
 
 import android.content.Context
 import androidx.annotation.StyleRes
+import androidx.appcompat.app.AppCompatDelegate
 import com.pluck.app.R
 import com.pluck.core.model.Money
 import com.pluck.core.model.Rules
@@ -21,11 +22,16 @@ object PluckPrefs {
     private const val KEY_LOCATION = "recording_location"
     private const val KEY_RETENTION = "recording_retention"
     private const val KEY_THEME = "brand_theme"
+    private const val KEY_NIGHT = "night_mode"
 
     const val THEME_GREEN = "green"
     const val THEME_BERRY = "berry"
     const val THEME_INDIGO = "indigo"
     const val THEME_TEAL = "teal"
+
+    const val NIGHT_SYSTEM = "system"
+    const val NIGHT_LIGHT = "light"
+    const val NIGHT_DARK = "dark"
 
     /** Default number of recordings to keep before the oldest are pruned. */
     const val RETENTION_DEFAULT = 25
@@ -111,9 +117,9 @@ object PluckPrefs {
         prefs(context).edit().putInt(KEY_RETENTION, value).apply()
     }
 
-    /** The selected brand palette (default [THEME_GREEN]); recolors the whole app. */
+    /** The selected brand palette (default [THEME_TEAL]); recolors the whole app. */
     fun themeChoice(context: Context): String =
-        prefs(context).getString(KEY_THEME, THEME_GREEN) ?: THEME_GREEN
+        prefs(context).getString(KEY_THEME, THEME_TEAL) ?: THEME_TEAL
 
     fun setThemeChoice(context: Context, value: String) {
         prefs(context).edit().putString(KEY_THEME, value).apply()
@@ -122,10 +128,25 @@ object PluckPrefs {
     /** The theme style resource for the selected palette, to apply per-activity. */
     @StyleRes
     fun themeRes(context: Context): Int = when (themeChoice(context)) {
+        THEME_GREEN -> R.style.Theme_Pluck_Green
         THEME_BERRY -> R.style.Theme_Pluck_Berry
         THEME_INDIGO -> R.style.Theme_Pluck_Indigo
-        THEME_TEAL -> R.style.Theme_Pluck_Teal
-        else -> R.style.Theme_Pluck
+        else -> R.style.Theme_Pluck // teal is the base/default
+    }
+
+    /** Light/dark preference (default [NIGHT_SYSTEM] — follow the device). */
+    fun nightChoice(context: Context): String =
+        prefs(context).getString(KEY_NIGHT, NIGHT_SYSTEM) ?: NIGHT_SYSTEM
+
+    fun setNightChoice(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_NIGHT, value).apply()
+    }
+
+    /** The [AppCompatDelegate] night-mode constant for the saved preference. */
+    fun nightMode(context: Context): Int = when (nightChoice(context)) {
+        NIGHT_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+        NIGHT_DARK -> AppCompatDelegate.MODE_NIGHT_YES
+        else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
     }
 
     /**

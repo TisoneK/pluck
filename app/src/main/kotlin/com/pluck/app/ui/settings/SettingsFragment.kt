@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import com.google.android.material.snackbar.Snackbar
 import com.pluck.app.R
@@ -55,14 +56,35 @@ class SettingsFragment : Fragment() {
         binding.themeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
             val choice = when (checkedId) {
+                binding.themeGreen.id -> PluckPrefs.THEME_GREEN
                 binding.themeBerry.id -> PluckPrefs.THEME_BERRY
                 binding.themeIndigo.id -> PluckPrefs.THEME_INDIGO
-                binding.themeTeal.id -> PluckPrefs.THEME_TEAL
-                else -> PluckPrefs.THEME_GREEN
+                else -> PluckPrefs.THEME_TEAL
             }
             if (choice != PluckPrefs.themeChoice(requireContext())) {
                 PluckPrefs.setThemeChoice(requireContext(), choice)
                 activity?.recreate()
+            }
+        }
+
+        // Light / dark / follow-system, applied process-wide and live.
+        binding.nightGroup.check(
+            when (PluckPrefs.nightChoice(ctx)) {
+                PluckPrefs.NIGHT_LIGHT -> binding.nightLight.id
+                PluckPrefs.NIGHT_DARK -> binding.nightDark.id
+                else -> binding.nightSystem.id
+            },
+        )
+        binding.nightGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val choice = when (checkedId) {
+                binding.nightLight.id -> PluckPrefs.NIGHT_LIGHT
+                binding.nightDark.id -> PluckPrefs.NIGHT_DARK
+                else -> PluckPrefs.NIGHT_SYSTEM
+            }
+            if (choice != PluckPrefs.nightChoice(requireContext())) {
+                PluckPrefs.setNightChoice(requireContext(), choice)
+                AppCompatDelegate.setDefaultNightMode(PluckPrefs.nightMode(requireContext()))
             }
         }
 

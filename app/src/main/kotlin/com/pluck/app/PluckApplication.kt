@@ -1,6 +1,8 @@
 package com.pluck.app
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
+import com.pluck.app.settings.PluckPrefs
 import java.io.File
 
 /**
@@ -14,6 +16,8 @@ class PluckApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Apply the owner's light/dark choice process-wide (default: follow system).
+        AppCompatDelegate.setDefaultNightMode(PluckPrefs.nightMode(this))
         installCrashLogger()
         // TODO: initialise the service locator (logbook database, card registry,
         //  notification channels for the foreground service).

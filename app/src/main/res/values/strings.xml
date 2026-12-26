@@ -33,6 +33,10 @@
     <string name="settings_theme_berry">Berry</string>
     <string name="settings_theme_indigo">Indigo</string>
     <string name="settings_theme_teal">Teal</string>
+    <string name="settings_mode_title">Light &amp; dark</string>
+    <string name="settings_mode_system">System</string>
+    <string name="settings_mode_light">Light</string>
+    <string name="settings_mode_dark">Dark</string>
     <string name="settings_section_recordings">Recordings</string>
     <string name="settings_autosave_title">Autosave</string>
     <string name="settings_whatrecord_title">What to record</string>

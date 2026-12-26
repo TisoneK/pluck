@@ -6,19 +6,33 @@
   Dark values live in values-night/colors.xml under the same names.
 -->
 <resources>
-    <!-- Default (green) accent -->
-    <color name="md_primary">#1F7A46</color>
+    <!-- Default accent (teal). md_* is the base palette the app opens with. -->
+    <color name="md_primary">#0E6E6E</color>
     <color name="md_on_primary">#FFFFFF</color>
-    <color name="md_primary_container">#A6F2C0</color>
-    <color name="md_on_primary_container">#00210F</color>
-    <color name="md_secondary">#4C6358</color>
+    <color name="md_primary_container">#9FF0EF</color>
+    <color name="md_on_primary_container">#002020</color>
+    <color name="md_secondary">#4A6363</color>
     <color name="md_on_secondary">#FFFFFF</color>
-    <color name="md_secondary_container">#CEE9DA</color>
-    <color name="md_on_secondary_container">#082019</color>
-    <color name="md_tertiary">#3B6470</color>
+    <color name="md_secondary_container">#CCE8E7</color>
+    <color name="md_on_secondary_container">#051F1F</color>
+    <color name="md_tertiary">#4B607C</color>
     <color name="md_on_tertiary">#FFFFFF</color>
-    <color name="md_tertiary_container">#BFEAF7</color>
-    <color name="md_on_tertiary_container">#001F27</color>
+    <color name="md_tertiary_container">#D4E3FF</color>
+    <color name="md_on_tertiary_container">#041C35</color>
+
+    <!-- Green accent (selectable) -->
+    <color name="green_primary">#1F7A46</color>
+    <color name="green_on_primary">#FFFFFF</color>
+    <color name="green_primary_container">#A6F2C0</color>
+    <color name="green_on_primary_container">#00210F</color>
+    <color name="green_secondary">#4C6358</color>
+    <color name="green_on_secondary">#FFFFFF</color>
+    <color name="green_secondary_container">#CEE9DA</color>
+    <color name="green_on_secondary_container">#082019</color>
+    <color name="green_tertiary">#3B6470</color>
+    <color name="green_on_tertiary">#FFFFFF</color>
+    <color name="green_tertiary_container">#BFEAF7</color>
+    <color name="green_on_tertiary_container">#001F27</color>
 
     <!-- Neutrals + error (shared by every palette) -->
     <color name="md_error">#BA1A1A</color>

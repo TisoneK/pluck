@@ -58,8 +58,6 @@ class SetupActivity : com.pluck.app.ui.ThemedActivity() {
 
         binding.cardLogo.setImageResource(cardBinding.iconRes)
         binding.cardName.text = card.name
-        binding.cardStatus.text = card.status.name.lowercase()
-            .replaceFirstChar { it.uppercase() }
 
         renderRules(PluckPrefs.rules(this))
 

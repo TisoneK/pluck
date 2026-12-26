@@ -35,7 +35,23 @@
     </style>
 
     <!-- Alternate brand palettes: same neutrals, different accent. Selected in
-         Settings (Appearance) and applied per-activity at runtime. -->
+         Settings (Appearance) and applied per-activity at runtime. The base
+         Theme.Pluck is teal (the default); Green is an overlay like the rest. -->
+    <style name="Theme.Pluck.Green" parent="Theme.Pluck">
+        <item name="colorPrimary">@color/green_primary</item>
+        <item name="colorOnPrimary">@color/green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/green_on_primary_container</item>
+        <item name="colorSecondary">@color/green_secondary</item>
+        <item name="colorOnSecondary">@color/green_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/green_on_secondary_container</item>
+        <item name="colorTertiary">@color/green_tertiary</item>
+        <item name="colorOnTertiary">@color/green_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/green_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/green_on_tertiary_container</item>
+    </style>
+
     <style name="Theme.Pluck.Berry" parent="Theme.Pluck">
         <item name="colorPrimary">@color/berry_primary</item>
         <item name="colorOnPrimary">@color/berry_on_primary</item>
