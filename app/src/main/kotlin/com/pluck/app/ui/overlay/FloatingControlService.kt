@@ -80,6 +80,10 @@ class FloatingControlService : LifecycleService() {
     @Volatile
     private var paused = false
 
+    // Consecutive UNKNOWN/miss reads; the readout only settles to "no game"
+    // after MISS_GRACE of them, so a one-frame blip doesn't reset the display.
+    private var readMisses = 0
+
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private lateinit var windowManager: WindowManager
@@ -205,26 +209,27 @@ class FloatingControlService : LifecycleService() {
 
     /**
      * The live readout mirrors what the Eyes see every tick (not only confirmed
-     * decisions): the state line + balance/row stats update continuously so the
-     * overlay reflects the screen in real time. The confidence is shown after the
-     * state so a weak read is visible rather than silently stuck. A capture miss
-     * or an UNKNOWN screen shows the neutral "no game" state.
+     * decisions): the state line + balance/row stats update continuously. To stop
+     * the display resetting on every stray frame, a single UNKNOWN/miss tick is
+     * held (the last good read stays); it settles to the neutral "no game" state
+     * only after [MISS_GRACE] consecutive misses.
      */
     private fun showLiveRead(reading: com.pluck.app.eyes.Reading?) {
-        if (reading == null) {
-            renderState(getString(R.string.readout_no_frame), MaterialR.attr.colorOutline)
-            binding.balanceValue.text = DASH
-            binding.rowValue.text = DASH
-            binding.moveStrip.visibility = View.GONE
+        val state = reading?.state
+        if (state == null || state.screen == ScreenKind.UNKNOWN) {
+            // A single miss (a capture blip or one UNKNOWN frame) must not wipe
+            // the readout — hold the last good read for a few ticks, then settle
+            // to the neutral "no game" state. This stops the constant reset.
+            if (++readMisses >= MISS_GRACE) {
+                readMisses = MISS_GRACE
+                showPaused()
+            }
             return
         }
-        val state = reading.state
-        if (state.screen == ScreenKind.UNKNOWN) {
-            showPaused()
-            return
-        }
-        renderState("${screenLabel(state.screen)}  ${"%.2f".format(reading.confidence)}", dotAttr(state.screen))
-        binding.balanceValue.text = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: DASH
+        readMisses = 0
+        renderState(screenLabel(state.screen), dotAttr(state.screen))
+        // Keep the last good balance if this frame missed it, so it doesn't blink.
+        state.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
         binding.rowValue.text = state.rowsClimbed.toString()
     }
 
@@ -456,6 +461,10 @@ class FloatingControlService : LifecycleService() {
 
         private const val CARD_NAME = "Apple of Fortune"
         private const val DASH = "—"
+
+        // Hold the last good read across this many UNKNOWN/miss ticks (~1.4s at
+        // READ_INTERVAL_MS) before showing "no game", so brief blips don't reset.
+        private const val MISS_GRACE = 4
 
         // The collapsed bubble's eye blinks with a random pause in this range.
         private const val BLINK_MIN_MS = 1_000L
