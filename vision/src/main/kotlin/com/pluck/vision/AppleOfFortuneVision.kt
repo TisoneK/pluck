@@ -19,6 +19,19 @@ object AppleOfFortuneVision {
 
     /** Classify [img] into a [ScreenKind] with a confidence. */
     fun classify(img: PixelImage): BoardReading {
+        // Non-gameplay guard: the Apple of Fortune board sits on a bright jungle
+        // background that is present on every game screen (even the dimmed result
+        // overlays) and absent from loading/splash/lobby screens. Without it this
+        // is not the game, so report UNKNOWN rather than mislabel a blank or
+        // lobby screen as a board or a win (spec §8). Measured across two real
+        // sessions: non-game ≤ 0.02, game ≥ 0.044.
+        val jungle = fraction(img, 0.0, 0.12, 1.0, 1.0) { r, g, b ->
+            g > 90 && g > r * 1.2 && g > b * 1.2
+        }
+        if (jungle < JUNGLE_MIN) {
+            return BoardReading(ScreenKind.UNKNOWN, conf(JUNGLE_MIN - jungle, 0.03))
+        }
+
         // How dimmed the left multiplier-label column is. Lowest in the lobby (no
         // dark pills), highest when a result overlay dims the whole board.
         val darkLeft = fraction(img, 0.03, 0.15, 0.27, 0.80) { r, g, b ->
@@ -102,6 +115,7 @@ object AppleOfFortuneVision {
     private const val STEP = 3
 
     // Thresholds measured on real reference frames (see test fixtures).
+    private const val JUNGLE_MIN = 0.03
     private const val LOBBY_DARK_MAX = 0.50
     private const val RESULT_DARK_MIN = 0.92
     private const val LOSS_WHITE_MIN = 0.015

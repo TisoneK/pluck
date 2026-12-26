@@ -32,6 +32,17 @@ class AppleOfFortuneVisionTest {
 
     @Test fun lobby_is_unknown() = assertScreen("01_lobby.jpg", ScreenKind.UNKNOWN)
 
+    // Non-gameplay screens must not be mistaken for a board or a result: without
+    // the jungle board background they are UNKNOWN so the loop stops (spec §8).
+    @Test fun loading_blank_is_unknown() =
+        assertScreen("06_loading_blank.jpg", ScreenKind.UNKNOWN)
+
+    @Test fun splash_logo_is_unknown() =
+        assertScreen("07_splash_logo.jpg", ScreenKind.UNKNOWN)
+
+    @Test fun sports_lobby_is_unknown() =
+        assertScreen("08_lobby_sports.jpg", ScreenKind.UNKNOWN)
+
     @Test fun fresh_board_is_ready() =
         assertScreen("02_board_fresh_row1_bottom.jpg", ScreenKind.READY)
 
