@@ -41,7 +41,6 @@ class GamesFragment : Fragment() {
             // and rules live on the game's own screen (Setup), not the list.
             row.gameLogo.setImageResource(cardBinding.iconRes)
             row.gameName.text = card.name
-            row.gameStatus.text = statusLabel(card)
             row.gameCardRoot.setOnClickListener {
                 startActivity(Intent(requireContext(), SetupActivity::class.java))
             }

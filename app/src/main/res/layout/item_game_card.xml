@@ -45,18 +45,5 @@
             android:textColor="?attr/colorOnPrimaryContainer"
             android:textStyle="bold"
             tools:text="Apple of Fortune" />
-
-        <!-- Status -->
-        <TextView
-            android:id="@+id/gameStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_state_chip"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="?attr/colorOnPrimaryContainer"
-            tools:text="Live" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

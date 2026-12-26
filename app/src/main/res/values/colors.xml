@@ -1,37 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Light color roles (Material 3). Emerald primary, gold tertiary for wins. -->
+<!--
+  Light color roles (Material 3). md_* is the default GREEN palette (neutrals +
+  green accent). The three alternate palettes (berry/indigo/teal) override only
+  the accent roles via theme overlays in themes.xml; they share the md_* neutrals.
+  Dark values live in values-night/colors.xml under the same names.
+-->
 <resources>
-    <color name="md_primary">#1E6F50</color>
+    <!-- Default (green) accent -->
+    <color name="md_primary">#1F7A46</color>
     <color name="md_on_primary">#FFFFFF</color>
-    <color name="md_primary_container">#A8F2CD</color>
+    <color name="md_primary_container">#A6F2C0</color>
     <color name="md_on_primary_container">#00210F</color>
-
     <color name="md_secondary">#4C6358</color>
     <color name="md_on_secondary">#FFFFFF</color>
     <color name="md_secondary_container">#CEE9DA</color>
     <color name="md_on_secondary_container">#082019</color>
-
-    <color name="md_tertiary">#8A5A00</color>
+    <color name="md_tertiary">#3B6470</color>
     <color name="md_on_tertiary">#FFFFFF</color>
-    <color name="md_tertiary_container">#FFDDB0</color>
-    <color name="md_on_tertiary_container">#2C1700</color>
+    <color name="md_tertiary_container">#BFEAF7</color>
+    <color name="md_on_tertiary_container">#001F27</color>
 
+    <!-- Neutrals + error (shared by every palette) -->
     <color name="md_error">#BA1A1A</color>
     <color name="md_on_error">#FFFFFF</color>
-
-    <color name="md_background">#F6FBF6</color>
-    <color name="md_on_background">#181D1A</color>
-    <color name="md_surface">#F6FBF6</color>
-    <color name="md_on_surface">#181D1A</color>
-    <color name="md_surface_variant">#DBE5DD</color>
+    <color name="md_background">#F7FBF7</color>
+    <color name="md_on_background">#191C1A</color>
+    <color name="md_surface">#F7FBF7</color>
+    <color name="md_on_surface">#191C1A</color>
+    <color name="md_surface_variant">#DCE5DD</color>
     <color name="md_on_surface_variant">#404943</color>
-    <color name="md_surface_container">#ECF3EC</color>
-    <color name="md_surface_container_high">#E6EEE7</color>
-    <color name="md_outline">#707973</color>
-    <color name="md_outline_variant">#BFC9C0</color>
+    <color name="md_surface_container">#ECF1EC</color>
+    <color name="md_surface_container_high">#E6ECE6</color>
+    <color name="md_outline">#707972</color>
+    <color name="md_outline_variant">#C0C9C0</color>
 
-    <!-- Overlay status / winnings semantics (same in light & dark): win green,
-         loss red, paused gold. Chosen to read on the overlay's surface. -->
+    <!-- Berry accent -->
+    <color name="berry_primary">#AF2E52</color>
+    <color name="berry_on_primary">#FFFFFF</color>
+    <color name="berry_primary_container">#FFD9E0</color>
+    <color name="berry_on_primary_container">#3E001A</color>
+    <color name="berry_secondary">#75565C</color>
+    <color name="berry_on_secondary">#FFFFFF</color>
+    <color name="berry_secondary_container">#FFD9E0</color>
+    <color name="berry_on_secondary_container">#2B151A</color>
+    <color name="berry_tertiary">#7C5636</color>
+    <color name="berry_on_tertiary">#FFFFFF</color>
+    <color name="berry_tertiary_container">#FFDCC1</color>
+    <color name="berry_on_tertiary_container">#2D1600</color>
+
+    <!-- Indigo accent -->
+    <color name="indigo_primary">#5546D8</color>
+    <color name="indigo_on_primary">#FFFFFF</color>
+    <color name="indigo_primary_container">#E3DFFF</color>
+    <color name="indigo_on_primary_container">#140067</color>
+    <color name="indigo_secondary">#5D5C72</color>
+    <color name="indigo_on_secondary">#FFFFFF</color>
+    <color name="indigo_secondary_container">#E3DFF9</color>
+    <color name="indigo_on_secondary_container">#1A1A2C</color>
+    <color name="indigo_tertiary">#78536B</color>
+    <color name="indigo_on_tertiary">#FFFFFF</color>
+    <color name="indigo_tertiary_container">#FFD8EE</color>
+    <color name="indigo_on_tertiary_container">#2E1125</color>
+
+    <!-- Teal accent -->
+    <color name="teal_primary">#0E6E6E</color>
+    <color name="teal_on_primary">#FFFFFF</color>
+    <color name="teal_primary_container">#9FF0EF</color>
+    <color name="teal_on_primary_container">#002020</color>
+    <color name="teal_secondary">#4A6363</color>
+    <color name="teal_on_secondary">#FFFFFF</color>
+    <color name="teal_secondary_container">#CCE8E7</color>
+    <color name="teal_on_secondary_container">#051F1F</color>
+    <color name="teal_tertiary">#4B607C</color>
+    <color name="teal_on_tertiary">#FFFFFF</color>
+    <color name="teal_tertiary_container">#D4E3FF</color>
+    <color name="teal_on_tertiary_container">#041C35</color>
+
+    <!-- Overlay status / winnings semantics (same in light & dark). -->
     <color name="pluck_win">#4CD98B</color>
     <color name="pluck_loss">#FF5A5F</color>
     <color name="pluck_gold">#F0A92B</color>

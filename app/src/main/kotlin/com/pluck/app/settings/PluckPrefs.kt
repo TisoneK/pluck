@@ -1,6 +1,8 @@
 package com.pluck.app.settings
 
 import android.content.Context
+import androidx.annotation.StyleRes
+import com.pluck.app.R
 import com.pluck.core.model.Money
 import com.pluck.core.model.Rules
 import com.pluck.core.model.TileStrategy
@@ -18,6 +20,12 @@ object PluckPrefs {
     private const val KEY_AUTOSAVE = "autosave_recordings"
     private const val KEY_LOCATION = "recording_location"
     private const val KEY_RETENTION = "recording_retention"
+    private const val KEY_THEME = "brand_theme"
+
+    const val THEME_GREEN = "green"
+    const val THEME_BERRY = "berry"
+    const val THEME_INDIGO = "indigo"
+    const val THEME_TEAL = "teal"
 
     /** Default number of recordings to keep before the oldest are pruned. */
     const val RETENTION_DEFAULT = 25
@@ -101,6 +109,23 @@ object PluckPrefs {
 
     fun setRecordingRetention(context: Context, value: Int) {
         prefs(context).edit().putInt(KEY_RETENTION, value).apply()
+    }
+
+    /** The selected brand palette (default [THEME_GREEN]); recolors the whole app. */
+    fun themeChoice(context: Context): String =
+        prefs(context).getString(KEY_THEME, THEME_GREEN) ?: THEME_GREEN
+
+    fun setThemeChoice(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_THEME, value).apply()
+    }
+
+    /** The theme style resource for the selected palette, to apply per-activity. */
+    @StyleRes
+    fun themeRes(context: Context): Int = when (themeChoice(context)) {
+        THEME_BERRY -> R.style.Theme_Pluck_Berry
+        THEME_INDIGO -> R.style.Theme_Pluck_Indigo
+        THEME_TEAL -> R.style.Theme_Pluck_Teal
+        else -> R.style.Theme_Pluck
     }
 
     /**

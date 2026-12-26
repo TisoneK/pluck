@@ -14,7 +14,7 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingHorizontal="20dp"
-        android:paddingTop="24dp"
+        android:paddingTop="16dp"
         android:paddingBottom="12dp">
 
         <LinearLayout
@@ -35,7 +35,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="18dp">
+                    android:padding="16dp">
 
                     <FrameLayout
                         android:layout_width="64dp"
@@ -93,7 +93,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="18dp"
                 android:text="@string/setup_mode_label"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnBackground"
@@ -145,7 +145,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="18dp"
                 android:text="@string/setup_plan_label"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnBackground"

@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.snackbar.Snackbar
 import com.pluck.app.PluckApplication
@@ -31,7 +30,7 @@ import com.pluck.core.model.Rules
  * [FloatingControlService], which runs the first Eyes increment (live capture).
  * Choosing the card/rules and wiring the Brain/Hands is the next step.
  */
-class SetupActivity : AppCompatActivity() {
+class SetupActivity : com.pluck.app.ui.ThemedActivity() {
 
     private lateinit var binding: ActivitySetupBinding
     private var pendingMode: Mode = Mode.WATCH_ONLY

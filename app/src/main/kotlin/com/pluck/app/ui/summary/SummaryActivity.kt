@@ -1,7 +1,6 @@
 package com.pluck.app.ui.summary
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import com.pluck.app.R
 import com.pluck.app.databinding.ActivitySummaryBinding
@@ -14,7 +13,7 @@ import java.util.concurrent.TimeUnit
  * recorded and offers Export (share / save) or Quit, so stopping lands here
  * instead of just closing. Signed off with "peace-out" (spec §3).
  */
-class SummaryActivity : AppCompatActivity() {
+class SummaryActivity : com.pluck.app.ui.ThemedActivity() {
 
     private lateinit var binding: ActivitySummaryBinding
     private var recordingDir: File? = null

@@ -27,31 +27,34 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
-    <string name="settings_section_recordings">RECORDINGS</string>
-    <string name="settings_autosave_title">Autosave recordings</string>
-    <string name="settings_autosave_body">Keep each Watch session automatically when it ends, so Replay can reuse it with no extra step.</string>
-    <string name="settings_location_title">Save location</string>
-    <string name="settings_location_body">App storage is private and is what Replay reads. Downloads also drops a shareable .zip in Downloads/Pluck.</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_green">Green</string>
+    <string name="settings_theme_berry">Berry</string>
+    <string name="settings_theme_indigo">Indigo</string>
+    <string name="settings_theme_teal">Teal</string>
+    <string name="settings_section_recordings">Recordings</string>
+    <string name="settings_autosave_title">Autosave</string>
+    <string name="settings_whatrecord_title">What to record</string>
+    <string name="settings_whatrecord_gameplay">Gameplay</string>
+    <string name="settings_whatrecord_everything">Everything</string>
+    <string name="settings_location_title">Save to</string>
     <string name="settings_location_app">App storage</string>
     <string name="settings_location_downloads">Downloads</string>
     <string name="settings_retention_title">Keep at most</string>
-    <string name="settings_retention_body">Older recordings are removed automatically once you have more than this.</string>
     <string name="settings_retention_10">10</string>
     <string name="settings_retention_25">25</string>
     <string name="settings_retention_all">All</string>
     <string name="settings_clear_recordings">Clear saved recordings</string>
-    <string name="settings_recordings_count">%1$d saved · about %2$s</string>
+    <string name="settings_recordings_count">%1$d saved · %2$s</string>
     <string name="settings_recordings_count_empty">Nothing saved yet</string>
     <string name="settings_clear_confirm_title">Clear recordings?</string>
-    <string name="settings_clear_confirm_body">Delete all saved session recordings. Replay will have nothing to reuse until you record again.</string>
+    <string name="settings_clear_confirm_body">This deletes all saved recordings. Replay will have nothing to reuse until you record again.</string>
     <string name="settings_clear_confirm_yes">Delete</string>
     <string name="settings_cleared">Recordings cleared</string>
-    <string name="settings_section_diagnostics">DIAGNOSTICS</string>
-    <string name="settings_record_all_title">Record entire session</string>
-    <string name="settings_record_all_body">Save every frame of a run until you hit Stop — result and menu screens included — so a full session can be captured for tuning.</string>
-    <string name="settings_record_all_note">Off by default: normally only recognised gameplay is recorded, so other apps you switch to are never saved. Turn this on only when you want to share a complete session.</string>
+    <string name="settings_section_display">Display</string>
     <string name="settings_tap_targets_title">Show tap targets</string>
-    <string name="settings_tap_targets_body">Draw a marker where Pluck would tap — the active row\'s tiles and the cash-out button — over the live game, so you can check the aim. No taps are made.</string>
+    <string name="settings_tap_targets_sub">Mark where Pluck would tap</string>
 
     <!-- Setup -->
     <string name="start">Start session</string>

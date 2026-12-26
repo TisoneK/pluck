@@ -29,4 +29,46 @@
     <color name="md_surface_container_high">#252B27</color>
     <color name="md_outline">#8A938C</color>
     <color name="md_outline_variant">#404943</color>
+
+    <!-- Berry accent -->
+    <color name="berry_primary">#FFB1C1</color>
+    <color name="berry_on_primary">#5E1128</color>
+    <color name="berry_primary_container">#7C2A41</color>
+    <color name="berry_on_primary_container">#FFD9E0</color>
+    <color name="berry_secondary">#E4BDC3</color>
+    <color name="berry_on_secondary">#43292F</color>
+    <color name="berry_secondary_container">#5B3F45</color>
+    <color name="berry_on_secondary_container">#FFD9E0</color>
+    <color name="berry_tertiary">#EFBD93</color>
+    <color name="berry_on_tertiary">#48290B</color>
+    <color name="berry_tertiary_container">#613F20</color>
+    <color name="berry_on_tertiary_container">#FFDCC1</color>
+
+    <!-- Indigo accent -->
+    <color name="indigo_primary">#C5BFFF</color>
+    <color name="indigo_on_primary">#28149E</color>
+    <color name="indigo_primary_container">#3E2DB6</color>
+    <color name="indigo_on_primary_container">#E3DFFF</color>
+    <color name="indigo_secondary">#C6C4DD</color>
+    <color name="indigo_on_secondary">#2F2F42</color>
+    <color name="indigo_secondary_container">#454559</color>
+    <color name="indigo_on_secondary_container">#E3DFF9</color>
+    <color name="indigo_tertiary">#E8B9D5</color>
+    <color name="indigo_on_tertiary">#46263B</color>
+    <color name="indigo_tertiary_container">#5F3D53</color>
+    <color name="indigo_on_tertiary_container">#FFD8EE</color>
+
+    <!-- Teal accent -->
+    <color name="teal_primary">#4FDADA</color>
+    <color name="teal_on_primary">#003737</color>
+    <color name="teal_primary_container">#004F4F</color>
+    <color name="teal_on_primary_container">#9FF0EF</color>
+    <color name="teal_secondary">#B0CCCB</color>
+    <color name="teal_on_secondary">#1B3534</color>
+    <color name="teal_secondary_container">#324B4B</color>
+    <color name="teal_on_secondary_container">#CCE8E7</color>
+    <color name="teal_tertiary">#B4C8E9</color>
+    <color name="teal_on_tertiary">#1C314C</color>
+    <color name="teal_tertiary_container">#334863</color>
+    <color name="teal_on_tertiary_container">#D4E3FF</color>
 </resources>

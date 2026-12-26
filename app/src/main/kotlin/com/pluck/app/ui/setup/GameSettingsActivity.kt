@@ -2,7 +2,6 @@ package com.pluck.app.ui.setup
 
 import android.os.Bundle
 import android.view.View
-import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import com.pluck.app.R
 import com.pluck.app.card.CardRegistry
@@ -21,7 +20,7 @@ import com.pluck.core.model.TileStrategy
  * row/stake bounds) and only persists a sane set — the engine locks whatever is
  * saved at the start of a run.
  */
-class GameSettingsActivity : AppCompatActivity() {
+class GameSettingsActivity : com.pluck.app.ui.ThemedActivity() {
 
     private lateinit var binding: ActivityGameSettingsBinding
     private val card = CardRegistry.all().first().card

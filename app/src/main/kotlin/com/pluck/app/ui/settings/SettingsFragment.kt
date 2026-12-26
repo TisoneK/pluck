@@ -42,6 +42,30 @@ class SettingsFragment : Fragment() {
         binding.backButton.visibility = View.GONE
         val ctx = requireContext()
 
+        // Appearance: brand palette (recolors the whole app). Changing it recreates
+        // the activity so the new theme takes effect immediately.
+        binding.themeGroup.check(
+            when (PluckPrefs.themeChoice(ctx)) {
+                PluckPrefs.THEME_BERRY -> binding.themeBerry.id
+                PluckPrefs.THEME_INDIGO -> binding.themeIndigo.id
+                PluckPrefs.THEME_TEAL -> binding.themeTeal.id
+                else -> binding.themeGreen.id
+            },
+        )
+        binding.themeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val choice = when (checkedId) {
+                binding.themeBerry.id -> PluckPrefs.THEME_BERRY
+                binding.themeIndigo.id -> PluckPrefs.THEME_INDIGO
+                binding.themeTeal.id -> PluckPrefs.THEME_TEAL
+                else -> PluckPrefs.THEME_GREEN
+            }
+            if (choice != PluckPrefs.themeChoice(requireContext())) {
+                PluckPrefs.setThemeChoice(requireContext(), choice)
+                activity?.recreate()
+            }
+        }
+
         // Autosave recordings (default on).
         binding.autosaveSwitch.isChecked = PluckPrefs.autosaveRecordings(ctx)
         binding.autosaveSwitch.setOnCheckedChangeListener { _, checked ->
@@ -87,10 +111,13 @@ class SettingsFragment : Fragment() {
 
         binding.clearButton.setOnClickListener { confirmClear() }
 
-        // Diagnostics.
-        binding.recordAllSwitch.isChecked = PluckPrefs.recordEntireSession(ctx)
-        binding.recordAllSwitch.setOnCheckedChangeListener { _, checked ->
-            PluckPrefs.setRecordEntireSession(requireContext(), checked)
+        // What to record: gameplay only (default) vs the entire session.
+        binding.whatRecordGroup.check(
+            if (PluckPrefs.recordEntireSession(ctx)) binding.whatEverything.id else binding.whatGameplay.id,
+        )
+        binding.whatRecordGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            PluckPrefs.setRecordEntireSession(requireContext(), checkedId == binding.whatEverything.id)
         }
 
         binding.tapTargetsSwitch.isChecked = PluckPrefs.showTapTargets(ctx)
@@ -119,6 +146,9 @@ class SettingsFragment : Fragment() {
         binding.clearButton.isEnabled = count > 0
 
         val autosave = binding.autosaveSwitch.isChecked
+        binding.whatRecordGroup.isEnabled = autosave
+        binding.whatGameplay.isEnabled = autosave
+        binding.whatEverything.isEnabled = autosave
         binding.locationGroup.isEnabled = autosave
         binding.locationApp.isEnabled = autosave
         binding.locationDownloads.isEnabled = autosave

@@ -1,7 +1,6 @@
 package com.pluck.app.ui.main
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.pluck.app.R
 import com.pluck.app.databinding.ActivityMainBinding
@@ -19,7 +18,7 @@ import com.pluck.app.ui.settings.SettingsFragment
  * run. Fragments are recreated on selection (cheap here; History just re-queries
  * the logbook), which keeps the shell dependency-free (no Navigation component).
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : com.pluck.app.ui.ThemedActivity() {
 
     private lateinit var binding: ActivityMainBinding
 

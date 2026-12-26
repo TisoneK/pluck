@@ -33,4 +33,51 @@
         <item name="android:statusBarColor">@color/md_background</item>
         <item name="android:navigationBarColor">@color/md_background</item>
     </style>
+
+    <!-- Alternate brand palettes: same neutrals, different accent. Selected in
+         Settings (Appearance) and applied per-activity at runtime. -->
+    <style name="Theme.Pluck.Berry" parent="Theme.Pluck">
+        <item name="colorPrimary">@color/berry_primary</item>
+        <item name="colorOnPrimary">@color/berry_on_primary</item>
+        <item name="colorPrimaryContainer">@color/berry_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/berry_on_primary_container</item>
+        <item name="colorSecondary">@color/berry_secondary</item>
+        <item name="colorOnSecondary">@color/berry_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/berry_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/berry_on_secondary_container</item>
+        <item name="colorTertiary">@color/berry_tertiary</item>
+        <item name="colorOnTertiary">@color/berry_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/berry_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/berry_on_tertiary_container</item>
+    </style>
+
+    <style name="Theme.Pluck.Indigo" parent="Theme.Pluck">
+        <item name="colorPrimary">@color/indigo_primary</item>
+        <item name="colorOnPrimary">@color/indigo_on_primary</item>
+        <item name="colorPrimaryContainer">@color/indigo_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/indigo_on_primary_container</item>
+        <item name="colorSecondary">@color/indigo_secondary</item>
+        <item name="colorOnSecondary">@color/indigo_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/indigo_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/indigo_on_secondary_container</item>
+        <item name="colorTertiary">@color/indigo_tertiary</item>
+        <item name="colorOnTertiary">@color/indigo_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/indigo_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/indigo_on_tertiary_container</item>
+    </style>
+
+    <style name="Theme.Pluck.Teal" parent="Theme.Pluck">
+        <item name="colorPrimary">@color/teal_primary</item>
+        <item name="colorOnPrimary">@color/teal_on_primary</item>
+        <item name="colorPrimaryContainer">@color/teal_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/teal_on_primary_container</item>
+        <item name="colorSecondary">@color/teal_secondary</item>
+        <item name="colorOnSecondary">@color/teal_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/teal_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/teal_on_secondary_container</item>
+        <item name="colorTertiary">@color/teal_tertiary</item>
+        <item name="colorOnTertiary">@color/teal_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/teal_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/teal_on_tertiary_container</item>
+    </style>
 </resources>
