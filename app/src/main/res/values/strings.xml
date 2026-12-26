@@ -56,6 +56,8 @@
     <string name="eyes_starting">Starting the Eyes…</string>
     <string name="readout_stat_balance">Balance</string>
     <string name="readout_stat_row">Row</string>
+    <string name="readout_stat_winnings">Winnings</string>
+    <string name="readout_winnings_none">&#8212;</string>
     <string name="readout_move_label">Would</string>
     <string name="screen_ready">Ready</string>
     <string name="screen_picking">Picking</string>

@@ -237,6 +237,33 @@ class FloatingControlService : LifecycleService() {
         state.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
         // Humanised: show the row the player is on (1-based), not rows climbed.
         binding.rowValue.text = (state.rowsClimbed + 1).toString()
+        renderWinnings(state)
+    }
+
+    /**
+     * The round's money delta, shown the way the app does: "+2.46" green while
+     * winnings are riding or on a win, "-<stake>" red on a loss, "—" on a fresh
+     * board. A missed read on a live round holds the last value (no blink).
+     */
+    private fun renderWinnings(state: GameState) {
+        val win = ContextCompat.getColor(this, R.color.pluck_win)
+        val loss = ContextCompat.getColor(this, R.color.pluck_loss)
+        val neutral = MaterialColors.getColor(binding.winningsValue, MaterialR.attr.colorOnSurface)
+        when {
+            state.screen == ScreenKind.REVEALED_LOSS && state.stake != null -> {
+                binding.winningsValue.text = "-%.2f".format(state.stake!!.cents / 100.0)
+                binding.winningsValue.setTextColor(loss)
+            }
+            state.winnings != null -> {
+                binding.winningsValue.text = "+%.2f".format(state.winnings!!.cents / 100.0)
+                binding.winningsValue.setTextColor(win)
+            }
+            state.screen == ScreenKind.READY -> {
+                binding.winningsValue.text = getString(R.string.readout_winnings_none)
+                binding.winningsValue.setTextColor(neutral)
+            }
+            // else: a live round with no fresh read — hold the last value.
+        }
     }
 
     /** A confirmed decision drives only the would-be-move strip; the state line is live. */
@@ -339,6 +366,7 @@ class FloatingControlService : LifecycleService() {
         // last-known values even through pauses and non-game screens.
         binding.balanceValue.text = DASH
         binding.rowValue.text = DASH
+        binding.winningsValue.text = DASH
 
         binding.stopButton.setOnClickListener { finishSession() }
         binding.pauseButton.setOnClickListener { togglePause() }

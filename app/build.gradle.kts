@@ -12,8 +12,8 @@ android {
         applicationId = "com.pluck.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 30
-        versionName = "0.5.15"
+        versionCode = 31
+        versionName = "0.5.16"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

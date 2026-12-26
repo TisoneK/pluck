@@ -20,6 +20,14 @@ data class GameState(
     /** Rows successfully climbed so far this round (0 = round not started). */
     val rowsClimbed: Int = 0,
 
+    /**
+     * Winnings read from the screen: the running cash-out amount while picking,
+     * or the amount won on a revealed win. Null if not read. This is the money
+     * at stake *on top of* the wager, i.e. what the app shows as current/you-won;
+     * a loss is not expressed here (the stake is the amount lost).
+     */
+    val winnings: Money? = null,
+
     /** The result of the round if it has just resolved, else null. */
     val lastResult: RoundResult? = null,
 

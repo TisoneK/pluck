@@ -84,6 +84,25 @@ class AppleOfFortuneReaderTest {
         assertEquals(0.9, parsed.confidence, 1e-9)
     }
 
+    @Test fun picking_surfaces_the_current_winnings_from_the_bottom_bar() {
+        val boxes = labelColumn(fullLadder) +
+            money("4 KSh", cx = 0.40, cy = 0.96) +
+            money("4.92 KSh", cx = 0.50, cy = 0.87)      // CURRENT WINNINGS bar
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.PICKING, 0.9), boxes, cardCashOuts,
+        )
+        assertEquals(Money.cents(492), parsed.state.winnings)
+    }
+
+    @Test fun win_screen_prefers_the_centred_you_won_amount() {
+        // The bottom bar is gone on a result; "You won 3.08 KSh" sits centred.
+        val boxes = listOf(money("3.08 KSh", cx = 0.50, cy = 0.52))
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.REVEALED_WIN, 0.9), boxes, cardCashOuts,
+        )
+        assertEquals(Money.cents(308), parsed.state.winnings)
+    }
+
     @Test fun unknown_board_passes_through() {
         val parsed = AppleOfFortuneReader.interpret(
             BoardReading(ScreenKind.UNKNOWN, 0.8), labelColumn(fullLadder), cardCashOuts,

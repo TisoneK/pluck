@@ -38,7 +38,16 @@ object AppleOfFortuneReader {
 
         val balance = MoneyOcr.pick(boxes, left = LABEL_COLUMN_RIGHT, top = 0.0, right = 1.0, bottom = 0.12)
         val stake = MoneyOcr.pick(boxes, left = LABEL_COLUMN_RIGHT, top = 0.92, right = 0.70, bottom = 1.0)
-        val winnings = MoneyOcr.pick(boxes, left = LABEL_COLUMN_RIGHT, top = 0.82, right = 1.0, bottom = 0.92)
+
+        // Winnings: while picking, the "CURRENT WINNINGS" bar sits just above the
+        // cash-out button (bottom band). On a revealed win, the "You won …" amount
+        // is centred on the dimmed board, so read that band too and prefer it.
+        val winningsBar = MoneyOcr.pick(boxes, left = LABEL_COLUMN_RIGHT, top = 0.82, right = 1.0, bottom = 0.92)
+        val wonAmount =
+            if (board.screen == ScreenKind.REVEALED_WIN)
+                MoneyOcr.pick(boxes, left = 0.10, top = 0.40, right = 0.90, bottom = 0.64)
+            else null
+        val winnings = wonAmount ?: winningsBar
 
         // The row is winnings / stake matched to a ladder multiplier. It needs a
         // real stake — never guess from a default, as a wrong stake gives a wrong
@@ -55,6 +64,7 @@ object AppleOfFortuneReader {
             balance = balance,
             stake = stake,
             rowsClimbed = rowsClimbed,
+            winnings = winnings,
             readCashOuts = readCashOuts,
         )
 
