@@ -87,6 +87,11 @@ class FloatingControlService : LifecycleService() {
     // once no good read has come for HOLD_MS — so it sticks to the last good state.
     private var lastGoodReadMs = 0L
 
+    // The stake read most recently this session. The loss amount is the stake, but
+    // the loss screen often doesn't show it, so we remember it from the picking
+    // phase to label a loss "-<stake>".
+    private var lastStake: com.pluck.core.model.Money? = null
+
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private lateinit var windowManager: WindowManager
@@ -241,6 +246,8 @@ class FloatingControlService : LifecycleService() {
         tintBubble(state.screen)
         // Keep the last good balance if this frame missed it, so it doesn't blink.
         state.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
+        // Remember the stake while it's readable (picking phase) to label a loss.
+        state.stake?.let { lastStake = it }
         // Humanised: show the row the player is on (1-based), not rows climbed.
         binding.rowValue.text = (state.rowsClimbed + 1).toString()
         renderWinnings(state)
@@ -250,14 +257,22 @@ class FloatingControlService : LifecycleService() {
      * The round's money delta, shown the way the app does: "+2.46" green while
      * winnings are riding or on a win, "-<stake>" red on a loss, "—" on a fresh
      * board. A missed read on a live round holds the last value (no blink).
+     *
+     * A loss is ALWAYS red and negative — never a green "+". The amount lost is the
+     * stake, which is read during the picking phase, so prefer this frame's stake
+     * and fall back to the last stake seen this round (the loss screen itself often
+     * doesn't show it). Only when neither is known do we omit the amount.
      */
     private fun renderWinnings(state: GameState) {
         val win = ContextCompat.getColor(this, R.color.pluck_win)
         val loss = ContextCompat.getColor(this, R.color.pluck_loss)
         val neutral = MaterialColors.getColor(binding.winningsValue, MaterialR.attr.colorOnSurface)
         when {
-            state.screen == ScreenKind.REVEALED_LOSS && state.stake != null -> {
-                binding.winningsValue.text = "-%.2f".format(state.stake!!.cents / 100.0)
+            state.screen == ScreenKind.REVEALED_LOSS -> {
+                val lost = state.stake ?: lastStake
+                binding.winningsValue.text =
+                    if (lost != null) "-%.2f".format(lost.cents / 100.0)
+                    else getString(R.string.readout_winnings_none)
                 binding.winningsValue.setTextColor(loss)
             }
             state.winnings != null -> {
