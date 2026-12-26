@@ -41,3 +41,8 @@ re-seeded into the new office explicitly, and nothing else carries over.
 - confirmReads=1 / minConfidence=0 so each deduped frame yields one decision.
 - Setup → Replay now opens the latest recording, or a chooser when several exist; nudges to Watch first if none.
 - Pending: owner to run LIVE taps on a non-managed device, then build + merge to main (first merge for this branch; confirm PR vs direct).
+
+## 2026-12-26 — teal default + light/dark + setup LIVE removal (vc46/0.5.31)
+- Teal is now the base palette (md_* = teal, light + dark); Green is a selectable overlay (Theme.Pluck.Green). Default themeChoice = teal; bubble + all screens open teal.
+- Appearance: added Light/Dark/System control, applied process-wide via AppCompatDelegate in PluckApplication (default follow-system) and live on change. Fixes "no light page".
+- Removed the status ("Live") chip from the Setup hero (the list card chip was already gone in vc44).
