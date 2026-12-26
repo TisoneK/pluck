@@ -16,6 +16,7 @@ import com.pluck.core.card.GameCard
 import com.pluck.core.model.Decision
 import com.pluck.core.model.GameState
 import com.pluck.core.model.ScreenKind
+import com.pluck.vision.AppleOfFortuneGeometry
 import com.pluck.vision.AppleOfFortuneReader
 import com.pluck.vision.AppleOfFortuneVision
 import com.pluck.vision.TextBox
@@ -49,7 +50,8 @@ class AppleOfFortuneRecognizer(
 ) : ScreenRecognizer {
 
     override fun recognize(frame: Frame): Reading {
-        val board = AppleOfFortuneVision.classify(BitmapImage(frame.bitmap))
+        val image = BitmapImage(frame.bitmap)
+        val board = AppleOfFortuneVision.classify(image)
         // On a game screen, OCR the whole frame. On an unknown screen we still
         // want the LineBet account balance (the top-left pill on the lobby/menu),
         // but not to OCR the rest of an arbitrary screen: read only a cropped
@@ -58,7 +60,10 @@ class AppleOfFortuneRecognizer(
             if (board.screen == ScreenKind.UNKNOWN) readAccountPill(frame)
             else textReader.read(frame)
         val parsed = AppleOfFortuneReader.interpret(board, boxes, card.cashOuts)
-        return Reading(parsed.state, parsed.confidence)
+        // Where to tap this frame (ratios), for the tap-target preview and the
+        // tap plan — null off a board or when the active row can't be located.
+        val geometry = AppleOfFortuneGeometry.locate(image, board.screen)
+        return Reading(parsed.state, parsed.confidence, geometry)
     }
 
     private fun readAccountPill(frame: Frame): List<TextBox> {

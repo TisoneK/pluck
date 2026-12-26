@@ -108,6 +108,18 @@ class FloatingControlService : LifecycleService() {
         PixelFormat.TRANSLUCENT,
     ).apply { gravity = Gravity.TOP or Gravity.START }
 
+    // Full-screen, click-through overlay for the tap-target preview (debug aid).
+    private var tapOverlay: TapTargetOverlayView? = null
+    private val tapOverlayParams = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.TRANSLUCENT,
+    ).apply { gravity = Gravity.TOP or Gravity.START }
+
     override fun onCreate() {
         super.onCreate()
         startForegroundCompat()
@@ -231,6 +243,7 @@ class FloatingControlService : LifecycleService() {
             // (the top-left pill on the lobby/menu/games tab) — keep it fresh so it
             // isn't a dash there. Only the per-round stats go stale.
             state?.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
+            updateTapTargets(null) // no board → no targets
             // A misread/blank frame must not wipe the readout. Keep the last good
             // state until no good read has come for HOLD_MS, then settle to the
             // idle "Watching…" state (not "Paused" — the user hasn't paused; the
@@ -251,6 +264,7 @@ class FloatingControlService : LifecycleService() {
         // Humanised: show the row the player is on (1-based), not rows climbed.
         binding.rowValue.text = (state.rowsClimbed + 1).toString()
         renderWinnings(state)
+        updateTapTargets(reading)
     }
 
     /**
@@ -306,6 +320,7 @@ class FloatingControlService : LifecycleService() {
         renderState(getString(R.string.screen_paused), stateColor(null))
         tintBubble(null)
         binding.moveStrip.visibility = View.GONE
+        tapOverlay?.clear()
     }
 
     /**
@@ -322,6 +337,7 @@ class FloatingControlService : LifecycleService() {
         binding.moveStrip.visibility = View.GONE
         binding.winningsValue.text = getString(R.string.readout_winnings_none)
         binding.winningsValue.setTextColor(neutral)
+        tapOverlay?.clear()
     }
 
     /**
@@ -415,6 +431,27 @@ class FloatingControlService : LifecycleService() {
 
         windowManager.addView(binding.root, layoutParams)
         overlay = binding.root
+
+        // Click-through full-screen layer for the tap-target preview; draws only
+        // when the debug toggle is on and a board is in view. Added behind nothing
+        // and never consumes touches, so it can't interfere with the live app.
+        tapOverlay = TapTargetOverlayView(this).also {
+            runCatching { windowManager.addView(it, tapOverlayParams) }
+        }
+    }
+
+    /**
+     * Draw (or clear) the tap-target preview for a board read: a marker on each
+     * active-row tile and the cash-out / start button, so the aim can be checked
+     * on-device before any real tap. Gated on the debug toggle; dispatches nothing.
+     */
+    private fun updateTapTargets(reading: com.pluck.app.eyes.Reading?) {
+        val geo = reading?.geometry
+        if (geo == null || paused || !PluckPrefs.showTapTargets(this)) {
+            tapOverlay?.clear()
+            return
+        }
+        tapOverlay?.setTargets(geo.activeRowTiles, geo.cashOut ?: geo.start)
     }
 
     /** Stop the session and open the end-of-session summary (spec §9). */
@@ -543,6 +580,8 @@ class FloatingControlService : LifecycleService() {
         reader = null
         projection?.stop()
         projection = null
+        tapOverlay?.let { view -> runCatching { windowManager.removeView(view) } }
+        tapOverlay = null
         overlay?.let { view -> runCatching { windowManager.removeView(view) } }
         overlay = null
         super.onDestroy()

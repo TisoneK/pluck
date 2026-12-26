@@ -38,6 +38,11 @@ class SettingsFragment : Fragment() {
         binding.recordAllSwitch.setOnCheckedChangeListener { _, checked ->
             PluckPrefs.setRecordEntireSession(requireContext(), checked)
         }
+
+        binding.tapTargetsSwitch.isChecked = PluckPrefs.showTapTargets(requireContext())
+        binding.tapTargetsSwitch.setOnCheckedChangeListener { _, checked ->
+            PluckPrefs.setShowTapTargets(requireContext(), checked)
+        }
     }
 
     override fun onDestroyView() {
