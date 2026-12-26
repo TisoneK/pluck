@@ -24,6 +24,8 @@ class RecognizingEyes(
     private val reader: ScreenReader,
     private val recognizer: ScreenRecognizer,
     private val recorder: SessionRecorder? = null,
+    /** Called every tick with the raw read (null on a capture miss), for a live readout. */
+    private val onRead: ((Reading?) -> Unit)? = null,
     private val paused: () -> Boolean = { false },
     private val minIntervalMillis: Long = 350,
     private val saveIntervalMillis: Long = 1000,
@@ -40,9 +42,14 @@ class RecognizingEyes(
         if (sinceLast < minIntervalMillis) delay(minIntervalMillis - sinceLast)
         lastLookMs = now()
 
-        val frame = capture() ?: return null
+        val frame = capture()
+        if (frame == null) {
+            onRead?.invoke(null)
+            return null
+        }
         return try {
             val reading = recognizer.recognize(frame)
+            onRead?.invoke(reading)
             // Record only recognised gameplay frames. When the user switches to
             // another app (or any non-game screen) the capture is an UNKNOWN
             // screen: we must NOT save it — doing so would write screenshots of

@@ -54,6 +54,7 @@
     <string name="readout_paused_waiting">waiting…</string>
     <string name="readout_recording">Recording…</string>
     <string name="readout_paused_status">Paused</string>
+    <string name="readout_no_frame">No screen</string>
     <string name="readout_would_start">start a round</string>
     <string name="readout_would_pick">pick tile %1$s</string>
     <string name="readout_would_cashout">cash out</string>

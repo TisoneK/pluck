@@ -160,27 +160,27 @@ class FloatingControlService : LifecycleService() {
      * ends it (by cancelling [lifecycleScope]).
      */
     private fun runReadout(reader: ScreenReader) {
-        val binding = CardRegistry.byName(CARD_NAME) ?: AppleOfFortuneBinding()
+        val cardBinding = CardRegistry.byName(CARD_NAME) ?: AppleOfFortuneBinding()
         val eyes = RecognizingEyes(
             reader = reader,
-            recognizer = binding.recognizer,
+            recognizer = cardBinding.recognizer,
             recorder = recorder,
+            // The readout follows the raw per-tick read so it updates live, even
+            // before (or without) a gate-confirmed decision.
+            onRead = { reading -> mainHandler.post { if (!paused) showLiveRead(reading) } },
             paused = { paused },
             minIntervalMillis = READ_INTERVAL_MS,
             saveIntervalMillis = SAVE_INTERVAL_MS,
         )
         val listener = object : EngineListener {
             override fun onDecision(state: GameState, decision: Decision) {
-                // A would-be Stop (unknown screen, card mismatch, interruption) is
-                // not an end here — it just means there is no game to read right
-                // now, so show "Paused" and keep observing (the loop resumes).
-                mainHandler.post {
-                    if (decision is Decision.Stop) showPaused() else showReadout(state, decision)
-                }
+                // The confirmed decision only drives the "would-do" strip; the
+                // state line is driven live by onRead above.
+                mainHandler.post { if (!paused) showMove(decision) }
             }
 
             override fun onStopped(outcome: EngineOutcome) {
-                mainHandler.post { showPaused() }
+                mainHandler.post { binding.moveStrip.visibility = View.GONE }
             }
         }
 
@@ -189,7 +189,7 @@ class FloatingControlService : LifecycleService() {
                 val engine = PluckEngine(
                     mode = Mode.WATCH_ONLY,
                     rules = Rules.APPLE_OF_FORTUNE_DEFAULTS,
-                    binding = binding,
+                    binding = cardBinding,
                     eyes = eyes,
                     hands = NoOpHands,
                     logbook = InMemoryLogbook(),
@@ -204,14 +204,32 @@ class FloatingControlService : LifecycleService() {
     }
 
     /**
-     * Fill the live readout (main thread): one status line (dot + state word),
-     * the balance/row stats, and the would-be move — shown only when there is
-     * an actual move to make.
+     * The live readout mirrors what the Eyes see every tick (not only confirmed
+     * decisions): the state line + balance/row stats update continuously so the
+     * overlay reflects the screen in real time. The confidence is shown after the
+     * state so a weak read is visible rather than silently stuck. A capture miss
+     * or an UNKNOWN screen shows the neutral "no game" state.
      */
-    private fun showReadout(state: GameState, decision: Decision) {
-        renderState(screenLabel(state.screen), dotAttr(state.screen))
+    private fun showLiveRead(reading: com.pluck.app.eyes.Reading?) {
+        if (reading == null) {
+            renderState(getString(R.string.readout_no_frame), MaterialR.attr.colorOutline)
+            binding.balanceValue.text = DASH
+            binding.rowValue.text = DASH
+            binding.moveStrip.visibility = View.GONE
+            return
+        }
+        val state = reading.state
+        if (state.screen == ScreenKind.UNKNOWN) {
+            showPaused()
+            return
+        }
+        renderState("${screenLabel(state.screen)}  ${"%.2f".format(reading.confidence)}", dotAttr(state.screen))
         binding.balanceValue.text = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: DASH
         binding.rowValue.text = state.rowsClimbed.toString()
+    }
+
+    /** A confirmed decision drives only the would-be-move strip; the state line is live. */
+    private fun showMove(decision: Decision) {
         val move = moveText(decision)
         if (move == null) {
             binding.moveStrip.visibility = View.GONE
