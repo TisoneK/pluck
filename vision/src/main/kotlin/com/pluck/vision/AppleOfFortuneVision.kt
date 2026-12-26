@@ -19,31 +19,24 @@ object AppleOfFortuneVision {
 
     /** Classify [img] into a [ScreenKind] with a confidence. */
     fun classify(img: PixelImage): BoardReading {
-        // Non-gameplay guard: the Apple of Fortune board sits on a bright jungle
-        // background that is present on every game screen (even the dimmed result
-        // overlays) and absent from loading/splash/lobby screens. Without it this
-        // is not the game, so report UNKNOWN rather than mislabel a blank or
-        // lobby screen as a board or a win (spec §8). Measured across two real
-        // sessions: non-game ≤ 0.02, game ≥ 0.044.
-        val jungle = fraction(img, 0.0, 0.12, 1.0, 1.0) { r, g, b ->
-            g > 90 && g > r * 1.2 && g > b * 1.2
+        // --- Result overlay FIRST, on signals with wide margins. -------------
+        // A win/loss screen dims almost the entire board and shows a bright green
+        // action button ("PLAY AGAIN") in the lower third. Both are measured far
+        // from any other screen (dim ~0.99 vs ≤0.85 in play; button ~0.12 vs
+        // ≤0.02 when absent), so the result overlay is detected without leaning
+        // on the board's bright-green fraction — which, on the dimmed result
+        // screen, is only ~0.044 and tipped under the game threshold on-device
+        // (dark mode / heavier dimming), making win/loss flicker to UNKNOWN.
+        val dim = fraction(img, 0.05, 0.12, 0.97, 0.85) { r, g, b ->
+            (r + g + b) / 3 < 70
         }
-        if (jungle < JUNGLE_MIN) {
-            return BoardReading(ScreenKind.UNKNOWN, conf(JUNGLE_MIN - jungle, 0.03))
+        val actionButton = fraction(img, 0.10, 0.66, 0.92, 0.99) { r, g, b ->
+            g > 120 && g > r * 1.4 && g > b * 1.4
         }
-
-        // How dimmed the left multiplier-label column is. Lowest in the lobby (no
-        // dark pills), highest when a result overlay dims the whole board.
-        val darkLeft = fraction(img, 0.03, 0.15, 0.27, 0.80) { r, g, b ->
-            (r + g + b) / 3 < 60
-        }
-        if (darkLeft < LOBBY_DARK_MAX) {
-            return BoardReading(ScreenKind.UNKNOWN, conf(LOBBY_DARK_MAX - darkLeft, 0.25))
-        }
-
-        if (darkLeft >= RESULT_DARK_MIN) {
-            // Result overlay up. Loss shows a big white "Better luck" banner;
-            // a win does not, so a white-text banner means loss.
+        if (dim >= RESULT_DIM_MIN && actionButton >= RESULT_BUTTON_MIN) {
+            // Loss shows a wide white "Better luck next time!" banner across the
+            // middle; a win's "Win" text does not fill that band, so a white
+            // banner means loss.
             val bannerWhite = fraction(img, 0.08, 0.37, 0.95, 0.50) { r, g, b ->
                 r > 150 && g > 150 && b > 150
             }
@@ -54,8 +47,20 @@ object AppleOfFortuneVision {
             }
         }
 
-        // A playable board. A solid green bottom bar ("Take winnings") means a
-        // round is in progress; without it the board is ready to start.
+        // --- Non-gameplay guard. ---------------------------------------------
+        // A playable board sits on the bright jungle art (part of the game canvas,
+        // so it holds across the app's light/dark theme). Loading/splash/lobby
+        // lack it → UNKNOWN so the loop stops (spec §8).
+        val jungle = fraction(img, 0.0, 0.12, 1.0, 1.0) { r, g, b ->
+            g > 90 && g > r * 1.2 && g > b * 1.2
+        }
+        if (jungle < JUNGLE_MIN) {
+            return BoardReading(ScreenKind.UNKNOWN, conf(JUNGLE_MIN - jungle, 0.03))
+        }
+
+        // --- A playable board. ------------------------------------------------
+        // A solid green bottom bar ("Take winnings") means a round is in progress;
+        // without it the board is ready to start.
         val greenBottom = fraction(img, 0.10, 0.88, 0.90, 0.99) { r, g, b ->
             g > 110 && g > r * 1.3 && g > b * 1.3
         }
@@ -114,10 +119,15 @@ object AppleOfFortuneVision {
     private const val COLUMNS = 5
     private const val STEP = 3
 
-    // Thresholds measured on real reference frames (see test fixtures).
+    // Thresholds measured on real reference frames (see test fixtures), each set
+    // with margin to the nearest other screen so recognition survives on-device
+    // theme/brightness shifts:
+    //   result dim  : win/loss ≥0.987, next (play) ≤0.852  → cut 0.90
+    //   result btn  : win/loss  0.121, non-result ≤0.016   → cut 0.05
+    //   jungle game : play ≥0.054, non-game ≤0.019         → cut 0.03
     private const val JUNGLE_MIN = 0.03
-    private const val LOBBY_DARK_MAX = 0.50
-    private const val RESULT_DARK_MIN = 0.92
+    private const val RESULT_DIM_MIN = 0.90
+    private const val RESULT_BUTTON_MIN = 0.05
     private const val LOSS_WHITE_MIN = 0.015
     private const val PICKING_GREEN_MIN = 0.20
 }
