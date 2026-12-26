@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-25T23:05:18Z_
+_Regenerated: 2026-12-26T03:54:44Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-25)
@@ -15,20 +15,20 @@ _Regenerated: 2026-12-25T23:05:18Z_
 - Full params: `memory/workflows/active.md`
 
 ## Office — who's in, right now
-(office empty — no live roster rows)
+- **Baraka** (OF01SS02) — Working — Eyes: session recording + export/share, overlay polish
 
 ## Current task
-(idle — no task recorded)
+- **2026-12-26 — Baraka (OF01SS02, resumed) / claude-opus-4-8** — Overlay readout + recognition correctness, and app navigation, on branch `claude/dreamy-newton-5il5ox`. SLOW DOWN: verify against evidence … — *in-progress*
 
 ## Backlog — High priority (the top of the queue)
-| B-2026-12-25-1 | Show an end-of-session Summary when a session stops (why it stopped + result), per spec §9 — right now stopping the service just closes with nothing shown. |
+(none)
 
-_2 medium, 0 low priority row(s) — see tasks/backlog.md_
+_6 medium, 1 low priority row(s) — see tasks/backlog.md_
 
 ## Logs at a glance — open only if your task touches these
 - flaws/log.md (protocol/.context_ledger friction): 5 entries, last added 2026-12-25
 - inefficiencies/log.md (project code/env friction): 0 entries
-- plans/decisions.md (ADRs in force — respected, not relitigated): 0 entries
+- plans/decisions.md (ADRs in force — respected, not relitigated): 1 entry, last added 2026-12-26
 
 ## Collaboration
 - 2 event(s) on file; most recent: `20261223T095836Z-Amani-69043e91.json`
