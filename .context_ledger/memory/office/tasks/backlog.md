@@ -75,6 +75,7 @@ Full spec: `.context_ledger/core/schemas/ledger-schema.md` →
 
 | ID | Summary |
 |----|---------|
+| B-2026-12-26-1 | Learning / pattern-recognition track (future): build a trend analyzer over recorded sessions from the OCR fields (per-round win/loss, streaks, per-row cash-out behaviour, stake and profit curves). Groundwork exists — `:vision` `Invariants.rowFromWinnings` already recovers the row from winnings/stake (validated on a real session: 4.92/4=row1, 9.64/4=row4). Depends on the per-round OCR pass running on recordings. |
 
 <!-- TEMPLATE — add one ACTIONABLE row to the matching priority table
      (a finding, question, or someday idea goes in parking-lot.md instead):
