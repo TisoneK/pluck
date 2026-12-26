@@ -13,7 +13,6 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -27,17 +26,28 @@ import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.pluck.app.R
+import com.pluck.app.card.CardRegistry
+import com.pluck.app.card.appleoffortune.AppleOfFortuneBinding
 import com.pluck.app.databinding.ViewFloatingControlBinding
+import com.pluck.app.engine.EngineListener
+import com.pluck.app.engine.PluckEngine
 import com.pluck.app.eyes.MediaProjectionScreenReader
+import com.pluck.app.eyes.RecognizingEyes
+import com.pluck.app.eyes.ScreenReader
+import com.pluck.app.hands.NoOpHands
+import com.pluck.app.logbook.InMemoryLogbook
 import com.pluck.app.record.SessionRecorder
 import com.pluck.app.ui.summary.SummaryActivity
+import com.pluck.core.model.Decision
+import com.pluck.core.model.GameState
+import com.pluck.core.model.Mode
+import com.pluck.core.model.Rules
 import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Foreground service that hosts a running session and shows the floating
@@ -66,6 +76,8 @@ class FloatingControlService : LifecycleService() {
 
     @Volatile
     private var paused = false
+
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private lateinit var windowManager: WindowManager
     private lateinit var binding: ViewFloatingControlBinding
@@ -129,32 +141,86 @@ class FloatingControlService : LifecycleService() {
         recorder = SessionRecorder(base)
         startedAtMs = System.currentTimeMillis()
 
-        lifecycleScope.launch(Dispatchers.Default) {
-            var frames = 0
-            val startMs = SystemClock.elapsedRealtime()
-            while (isActive) {
-                if (paused) {
-                    delay(CAPTURE_INTERVAL_MS)
-                    continue
-                }
-                val frame = try {
-                    reader.capture()
-                } catch (e: Exception) {
-                    null
-                }
-                if (frame != null) {
-                    frames++
-                    recorder?.maybeSave(frame, System.currentTimeMillis(), SAVE_INTERVAL_MS)
-                    frame.bitmap.recycle()
-                    val seconds = (SystemClock.elapsedRealtime() - startMs) / 1000.0
-                    val fps = if (seconds > 0) frames / seconds else 0.0
-                    val saved = recorder?.frameCount ?: 0
-                    val text = getString(R.string.eyes_recording, captureWidth, captureHeight, saved, fps)
-                    withContext(Dispatchers.Main) { statusView?.text = text }
-                }
-                delay(CAPTURE_INTERVAL_MS)
+        runReadout(reader)
+    }
+
+    /**
+     * Drive the engine over the live screen in Watch-only mode and show what it
+     * reads and what it *would* do (spec §6, §9). The engine captures, records
+     * and recognises through [RecognizingEyes]; its [EngineListener.onDecision]
+     * feeds the overlay. It never taps ([NoOpHands]) and nothing is persisted
+     * ([InMemoryLogbook]) — this is observation, not play.
+     *
+     * The engine stops cleanly on an unknown screen (spec §8); for a passive
+     * readout that just means the user stepped into a menu, so we observe again
+     * after a short pause rather than ending the service. Only the stop button
+     * ends it (by cancelling [lifecycleScope]).
+     */
+    private fun runReadout(reader: ScreenReader) {
+        val binding = CardRegistry.byName(CARD_NAME) ?: AppleOfFortuneBinding()
+        val eyes = RecognizingEyes(
+            reader = reader,
+            recognizer = binding.recognizer,
+            recorder = recorder,
+            paused = { paused },
+            minIntervalMillis = READ_INTERVAL_MS,
+            saveIntervalMillis = SAVE_INTERVAL_MS,
+        )
+        val listener = object : EngineListener {
+            override fun onSessionStarted(sessionId: String) {
+                postStatus(getString(R.string.readout_watching))
+            }
+
+            override fun onDecision(state: GameState, decision: Decision) {
+                postStatus(formatReadout(state, decision))
             }
         }
+
+        lifecycleScope.launch(Dispatchers.Default) {
+            while (isActive) {
+                val engine = PluckEngine(
+                    mode = Mode.WATCH_ONLY,
+                    rules = Rules.APPLE_OF_FORTUNE_DEFAULTS,
+                    binding = binding,
+                    eyes = eyes,
+                    hands = NoOpHands,
+                    logbook = InMemoryLogbook(),
+                    listener = listener,
+                    pollDelayMillis = READ_INTERVAL_MS,
+                )
+                runCatching { engine.run() }
+                if (!isActive) break
+                delay(RESTART_DELAY_MS)
+            }
+        }
+    }
+
+    private fun postStatus(text: String) {
+        mainHandler.post { statusView?.text = text }
+    }
+
+    /** A compact live readout for the overlay: what the Eyes see and the would-be move. */
+    private fun formatReadout(state: GameState, decision: Decision): String {
+        val balance = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: "—"
+        val ladder = state.readCashOuts?.size ?: 0
+        return getString(
+            R.string.readout_panel,
+            state.screen.name,
+            balance,
+            state.rowsClimbed,
+            ladder,
+            describe(decision),
+        )
+    }
+
+    private fun describe(decision: Decision): String = when (decision) {
+        Decision.StartRound -> getString(R.string.readout_would_start)
+        is Decision.PickTile ->
+            getString(R.string.readout_would_pick, decision.column?.plus(1)?.toString() ?: "?")
+        Decision.CashOut -> getString(R.string.readout_would_cashout)
+        Decision.Wait -> getString(R.string.readout_would_wait)
+        is Decision.Stop ->
+            getString(R.string.readout_would_stop, decision.reason.name.lowercase().replace('_', ' '))
     }
 
     private fun showOverlay() {
@@ -292,9 +358,18 @@ class FloatingControlService : LifecycleService() {
 
     companion object {
         private const val NOTIFICATION_ID = 1
-        private const val CAPTURE_INTERVAL_MS = 120L
         private const val CAPTURE_SCALE = 0.5
         private const val SAVE_INTERVAL_MS = 1000L
+
+        // How often the engine reads the live screen. Spaced out so a still
+        // screen does not run OCR flat-out; tune against on-device latency.
+        private const val READ_INTERVAL_MS = 350L
+
+        // After the engine stops (e.g. the user stepped into a menu), wait this
+        // long and observe again — a passive readout should not end itself.
+        private const val RESTART_DELAY_MS = 600L
+
+        private const val CARD_NAME = "Apple of Fortune"
 
         const val EXTRA_RESULT_CODE = "com.pluck.app.extra.RESULT_CODE"
         const val EXTRA_DATA = "com.pluck.app.extra.DATA"

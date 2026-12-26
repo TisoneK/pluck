@@ -38,6 +38,13 @@
     <string name="eyes_watching">Watching — %1$d×%2$d\n%3$d frames · %4$.1f fps</string>
     <string name="eyes_recording">Recording — %1$d×%2$d\n%3$d frames saved · %4$.1f fps</string>
     <string name="eyes_paused">Paused · %1$d frames saved</string>
+    <string name="readout_watching">Watching the screen…</string>
+    <string name="readout_panel">Screen: %1$s\nBalance: %2$s\nRow %3$d · ladder %4$d read\nWould: %5$s</string>
+    <string name="readout_would_start">start a round</string>
+    <string name="readout_would_pick">pick tile %1$s</string>
+    <string name="readout_would_cashout">cash out</string>
+    <string name="readout_would_wait">wait</string>
+    <string name="readout_would_stop">stop (%1$s)</string>
     <string name="overlay_pause">Pause</string>
     <string name="overlay_resume">Resume</string>
     <string name="export_last">Export last recording</string>
