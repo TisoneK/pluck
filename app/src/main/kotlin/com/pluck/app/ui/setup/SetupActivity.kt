@@ -89,7 +89,7 @@ class SetupActivity : AppCompatActivity() {
         binding.valueStake.text = r.stake.toString()
         val cashOutMultiplier = card.multiplierForRow(r.cashOutRow)
         binding.valueCashOut.text = if (cashOutMultiplier != null) {
-            "Row ${r.cashOutRow} · ×%.2f".format(cashOutMultiplier)
+            "×%.2f".format(cashOutMultiplier)
         } else {
             "Row ${r.cashOutRow}"
         }
