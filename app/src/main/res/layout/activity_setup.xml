@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -12,7 +13,7 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingHorizontal="20dp"
-        android:paddingTop="28dp"
+        android:paddingTop="24dp"
         android:paddingBottom="12dp">
 
         <LinearLayout
@@ -20,119 +21,88 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Header -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/app_name"
-                android:textAppearance="?attr/textAppearanceHeadlineLarge"
-                android:textColor="?attr/colorOnBackground"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/tagline"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <!-- Game card -->
+            <!-- Hero: logo + name + status -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="?attr/colorPrimaryContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="18dp">
 
-                    <ImageView
-                        android:id="@+id/cardLogo"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_marginBottom="12dp"
-                        android:background="@drawable/bg_game_logo"
-                        android:padding="6dp"
-                        android:importantForAccessibility="no" />
+                    <FrameLayout
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_game_logo">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setup_game_label"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
-                        android:textColor="?attr/colorOnPrimaryContainer"
-                        android:alpha="0.7"
-                        android:letterSpacing="0.15" />
+                        <ImageView
+                            android:id="@+id/cardLogo"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
 
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_weight="1"
+                        android:layout_marginStart="16dp"
+                        android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/cardName"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Apple of Fortune"
-                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                            android:textColor="?attr/colorOnPrimaryContainer"
-                            android:textStyle="bold" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/cardStatus"
-                            style="@style/Widget.Material3.Chip.Assist"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Draft"
-                            app:chipMinHeight="30dp"
-                            android:textAppearance="?attr/textAppearanceLabelLarge" />
+                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            android:textStyle="bold"
+                            tools:text="Apple of Fortune" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/setup_game_kind"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            android:alpha="0.7" />
                     </LinearLayout>
 
                     <TextView
-                        android:id="@+id/cardSpecs"
-                        android:layout_width="match_parent"
+                        android:id="@+id/cardStatus"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="5 tiles × 3 rows · min KSh 2.00"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnPrimaryContainer" />
-
-                    <TextView
-                        android:id="@+id/cashOutValue"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Cash-outs  ×1.23 · ×1.54 · ×1.93"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:background="@drawable/bg_state_chip"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
                         android:textColor="?attr/colorOnPrimaryContainer"
-                        android:textStyle="bold" />
+                        tools:text="Live" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Mode -->
+            <!-- How it should run -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
                 android:text="@string/setup_mode_label"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorTertiary"
-                android:letterSpacing="0.15" />
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnBackground"
+                android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/modeGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 app:singleSelection="true"
                 app:selectionRequired="true">
 
@@ -161,65 +131,99 @@
                     android:text="@string/mode_live" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
-            <!-- Rules -->
-            <com.google.android.material.card.MaterialCardView
+            <TextView
+                android:id="@+id/modeHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainer">
+                android:layout_marginTop="10dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Reads the screen and shows the next move — no taps." />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+            <!-- Your plan: the two numbers that matter, rest behind Game settings -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="@string/setup_plan_label"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnBackground"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/setup_rules_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textStyle="bold" />
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <LinearLayout style="@style/PluckRuleRow">
-                        <TextView style="@style/PluckRuleLabel" android:text="@string/rule_stake" />
-                        <TextView android:id="@+id/valueStake" style="@style/PluckRuleValue" android:text="KSh 2.00" />
-                    </LinearLayout>
-                    <com.google.android.material.divider.MaterialDivider style="@style/PluckRuleDivider" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rule_stake"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
-                    <LinearLayout style="@style/PluckRuleRow">
-                        <TextView style="@style/PluckRuleLabel" android:text="@string/rule_cash_out" />
-                        <TextView android:id="@+id/valueCashOut" style="@style/PluckRuleValue" android:text="Row 1 (×1.23)" />
+                        <TextView
+                            android:id="@+id/valueStake"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textStyle="bold"
+                            tools:text="KSh 2.00" />
                     </LinearLayout>
-                    <com.google.android.material.divider.MaterialDivider style="@style/PluckRuleDivider" />
+                </com.google.android.material.card.MaterialCardView>
 
-                    <LinearLayout style="@style/PluckRuleRow">
-                        <TextView style="@style/PluckRuleLabel" android:text="@string/rule_session_loss" />
-                        <TextView android:id="@+id/valueSessionLoss" style="@style/PluckRuleValue" android:text="KSh 10.00" />
-                    </LinearLayout>
-                    <com.google.android.material.divider.MaterialDivider style="@style/PluckRuleDivider" />
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
-                    <LinearLayout style="@style/PluckRuleRow">
-                        <TextView style="@style/PluckRuleLabel" android:text="@string/rule_profit_target" />
-                        <TextView android:id="@+id/valueProfit" style="@style/PluckRuleValue" android:text="KSh 4.00" />
-                    </LinearLayout>
-                    <com.google.android.material.divider.MaterialDivider style="@style/PluckRuleDivider" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <LinearLayout style="@style/PluckRuleRow">
-                        <TextView style="@style/PluckRuleLabel" android:text="@string/rule_max_rounds" />
-                        <TextView android:id="@+id/valueMaxRounds" style="@style/PluckRuleValue" android:text="10" />
-                    </LinearLayout>
-                    <com.google.android.material.divider.MaterialDivider style="@style/PluckRuleDivider" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rule_cash_out"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
-                    <LinearLayout style="@style/PluckRuleRow">
-                        <TextView style="@style/PluckRuleLabel" android:text="@string/rule_daily_loss" />
-                        <TextView android:id="@+id/valueDailyLoss" style="@style/PluckRuleValue" android:text="KSh 20.00" />
+                        <TextView
+                            android:id="@+id/valueCashOut"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textStyle="bold"
+                            tools:text="Row 3 · ×1.93" />
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/gameSettingsButton"
@@ -235,19 +239,18 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/rules_lock_note"
                 android:textAppearance="?attr/textAppearanceBodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/exportButton"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="match_parent"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/export_last"
-                app:cornerRadius="14dp" />
+                android:layout_marginTop="4dp"
+                android:text="@string/export_last" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

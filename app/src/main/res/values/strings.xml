@@ -38,7 +38,12 @@
     <string name="start">Start session</string>
 
     <string name="setup_game_label">GAME</string>
-    <string name="setup_mode_label">MODE</string>
+    <string name="setup_game_kind">Ladder game</string>
+    <string name="setup_mode_label">How it runs</string>
+    <string name="setup_plan_label">Your plan</string>
+    <string name="mode_watch_hint">Reads the screen and shows the next move — nothing is tapped.</string>
+    <string name="mode_live_hint">Plays the moves for real, within your limits.</string>
+    <string name="mode_replay_hint">Runs on a saved recording — no live game.</string>
     <string name="setup_rules_title">Rules &amp; safeguards</string>
     <string name="rules_lock_note">Rules lock once a session starts. Pluck never raises your stake or chases losses.</string>
 

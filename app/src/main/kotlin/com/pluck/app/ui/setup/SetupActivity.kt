@@ -59,17 +59,15 @@ class SetupActivity : AppCompatActivity() {
         binding.cardName.text = card.name
         binding.cardStatus.text = card.status.name.lowercase()
             .replaceFirstChar { it.uppercase() }
-        binding.cardSpecs.text =
-            "${card.tilesPerRow} tiles × ${card.rows} rows · min ${card.minStake}"
-        binding.cashOutValue.text = card.cashOuts.joinToString(
-            prefix = "Cash-outs  ",
-            separator = " · ",
-        ) { "×%.2f".format(it.multiplier) }
 
         renderRules(PluckPrefs.rules(this))
 
         // Watch-only is the safe default (no taps); Live is opt-in per start.
         binding.modeGroup.check(binding.modeWatch.id)
+        updateModeHint()
+        binding.modeGroup.addOnButtonCheckedListener { _, _, isChecked ->
+            if (isChecked) updateModeHint()
+        }
 
         binding.gameSettingsButton.setOnClickListener {
             settingsLauncher.launch(Intent(this, GameSettingsActivity::class.java))
@@ -91,14 +89,21 @@ class SetupActivity : AppCompatActivity() {
         binding.valueStake.text = r.stake.toString()
         val cashOutMultiplier = card.multiplierForRow(r.cashOutRow)
         binding.valueCashOut.text = if (cashOutMultiplier != null) {
-            "Row ${r.cashOutRow} (×%.2f)".format(cashOutMultiplier)
+            "Row ${r.cashOutRow} · ×%.2f".format(cashOutMultiplier)
         } else {
             "Row ${r.cashOutRow}"
         }
-        binding.valueSessionLoss.text = r.sessionLossLimit.toString()
-        binding.valueProfit.text = r.sessionProfitTarget.toString()
-        binding.valueMaxRounds.text = r.maxRoundsPerSession.toString()
-        binding.valueDailyLoss.text = r.dailyLossLimit.toString()
+    }
+
+    /** Plain-language description of what the selected mode does. */
+    private fun updateModeHint() {
+        binding.modeHint.setText(
+            when (selectedMode()) {
+                Mode.LIVE -> R.string.mode_live_hint
+                Mode.REPLAY -> R.string.mode_replay_hint
+                else -> R.string.mode_watch_hint
+            },
+        )
     }
 
     /**
