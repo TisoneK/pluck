@@ -20,19 +20,19 @@ session, so these await the owner's test:
    margins) instead of the razor-thin jungle fraction. Verified only vs the 8 fixtures.
 4. [shipped vc26] Settings screen + "Record entire session" diagnostic opt-in.
 5. [shipped vc27] Pause/out-of-game holds last balance+row (no dashes); row is 1-based.
+6. [shipped vc28] Bottom-nav shell — Games/History/Settings/About (MainActivity + fragments;
+   Games lists game cards → SetupActivity; History/Settings activities folded into fragments).
 
 Still open / owed:
 - A. **Verify, don't build.** Get real on-device recordings (owner: LIGHT + DARK mode,
   Settings → "Record entire session" → play → Stop → Export) — the 8 committed fixtures
   are the ONLY evidence here. Theme mismatch (device dark vs fixtures) is a live risk.
-- B. **Nav bar** (Games / History / Settings / About) — PAUSED mid-build (reverted, nothing
-  committed). Games = list of game cards (Apple of Fortune enabled; future ladder games
-  shown but disabled); Settings is app-level, not per-game. Mirrors LineBet's own nav
-  (top: Top/Sports/Casino/Esports/Games; bottom: Popular/Favorites/Bet slip/History/Menu).
 - C. Account-balance OCR on the lobby (outside the board) — separate target; optional.
 - D. LIVE autonomous tapping (deferred) — dynamic tap targeting + result detection.
 - E. Backlog: B-2026-12-26-4 (UI copy review), B-2026-12-26-5 (Robolectric gating test),
   B-2026-12-26-6 (classifier gap — needs the real frames from point A).
+- F. Owner naming note: "fragment" is the Android class; wording in comments/docs may say
+  "screen/tab" but class names stay. (cosmetic; not blocking)
 
 ## Evidence examined (this session)
 All 8 reference frames in `vision/src/test/resources/appleoffortune/` now viewed:
