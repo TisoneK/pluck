@@ -27,6 +27,13 @@ object AppleOfFortuneReader {
     const val ACCOUNT_PILL_BOTTOM = 0.13
     const val ACCOUNT_PILL_RIGHT = 0.32
 
+    // Winnings sanity bounds. A round pays at most stake × the top multiplier
+    // (~349.68× on this card); the stake can't exceed the balance. The margins
+    // leave room for a slightly stale balance/stake read, while still rejecting an
+    // OCR value orders of magnitude too large.
+    private const val MAX_WIN_OVER_STAKE = 360L
+    private const val MAX_WIN_OVER_BALANCE = 400L
+
     fun interpret(
         board: BoardReading,
         boxes: List<TextBox>,
@@ -63,7 +70,11 @@ object AppleOfFortuneReader {
             if (board.screen == ScreenKind.REVEALED_WIN)
                 MoneyOcr.pick(boxes, left = 0.10, top = 0.40, right = 0.90, bottom = 0.64)
             else null
-        val winnings = wonAmount ?: winningsBar
+        // Discard an implausible winnings read: the most a round can pay is the
+        // stake times the top ladder multiplier (~349.68×), and the stake can't
+        // exceed the balance — so a value far beyond that (an OCR run-together of
+        // several numbers) is garbage, not winnings, and must not be shown or held.
+        val winnings = (wonAmount ?: winningsBar)?.takeIf { w -> isPlausibleWinnings(w, stake, balance) }
 
         // The row is winnings / stake matched to a ladder multiplier. It needs a
         // real stake — never guess from a default, as a wrong stake gives a wrong
@@ -92,6 +103,25 @@ object AppleOfFortuneReader {
         // Tying screen confidence to ladder alignment previously sank real
         // READY/PICKING reads below the confirm gate, so nothing was ever shown.
         return ParsedScreen(state, board.confidence)
+    }
+
+    /**
+     * A winnings read is plausible only if it is within reach of a real round:
+     * bounded by the stake (if read) times the top multiplier, else by the balance.
+     * With neither anchor read, it can't be sanity-checked, so it is accepted.
+     */
+    private fun isPlausibleWinnings(
+        winnings: com.pluck.core.model.Money,
+        stake: com.pluck.core.model.Money?,
+        balance: com.pluck.core.model.Money?,
+    ): Boolean {
+        if (winnings.cents <= 0) return false
+        val ceiling = when {
+            stake != null -> stake.cents * MAX_WIN_OVER_STAKE
+            balance != null -> balance.cents * MAX_WIN_OVER_BALANCE
+            else -> return true
+        }
+        return winnings.cents <= ceiling
     }
 
     private fun readCashOutsFor(ladder: LadderReading, alignment: Alignment?): List<CashOut>? =

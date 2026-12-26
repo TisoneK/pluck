@@ -227,10 +227,12 @@ class FloatingControlService : LifecycleService() {
             // isn't a dash there. Only the per-round stats go stale.
             state?.balance?.let { binding.balanceValue.text = "%.2f".format(it.cents / 100.0) }
             // A misread/blank frame must not wipe the readout. Keep the last good
-            // state until no good read has come for HOLD_MS, then settle to "no
-            // game". This is what makes it hold instead of resetting each tick.
+            // state until no good read has come for HOLD_MS, then settle to the
+            // idle "Watching…" state (not "Paused" — the user hasn't paused; the
+            // eyes just have no game to read yet). This holds instead of resetting
+            // each tick.
             if (lastGoodReadMs == 0L || System.currentTimeMillis() - lastGoodReadMs > HOLD_MS) {
-                showPaused()
+                showIdle()
             }
             return
         }
@@ -282,17 +284,29 @@ class FloatingControlService : LifecycleService() {
     }
 
     /**
-     * No game to read right now (unknown screen, mismatch, interruption, or the
-     * user paused): a calm, neutral "Paused" — not scary stop text. The loop
-     * keeps observing and resumes on the next good read.
+     * The user tapped Pause: a deliberate hold, shown in gold. Everything is kept
+     * exactly as it was (balance, row, winnings) so resuming is seamless.
      */
     private fun showPaused() {
         renderState(getString(R.string.screen_paused), stateColor(null))
         tintBubble(null)
-        // Hold the last-known balance/row rather than wiping them to dashes: when
-        // paused or stepped out of the game, the last good values are still the
-        // most useful thing to show (they only read "—" before the first read).
         binding.moveStrip.visibility = View.GONE
+    }
+
+    /**
+     * Auto-idle: the eyes are on but there's no game to read (a non-game screen,
+     * a mismatch, an interruption, or a round hasn't started). A calm, neutral
+     * "Watching…" — distinct from the user's deliberate "Paused". The account
+     * balance (held above) stays, but a stale winnings is cleared to "—" because
+     * the previous round is over.
+     */
+    private fun showIdle() {
+        val neutral = MaterialColors.getColor(binding.stateText, MaterialR.attr.colorOnSurface)
+        renderState(getString(R.string.screen_watching), neutral)
+        tintBubble(null)
+        binding.moveStrip.visibility = View.GONE
+        binding.winningsValue.text = getString(R.string.readout_winnings_none)
+        binding.winningsValue.setTextColor(neutral)
     }
 
     /**

@@ -94,6 +94,19 @@ class AppleOfFortuneReaderTest {
         assertEquals(Money.cents(492), parsed.state.winnings)
     }
 
+    @Test fun implausible_winnings_are_dropped() {
+        // An OCR run-together ("2158498.20") dwarfs stake × top multiplier, so it
+        // must not be surfaced or held as winnings.
+        val boxes = listOf(
+            money("2 KSh", cx = 0.40, cy = 0.96),         // stake
+            money("2158498.20", cx = 0.50, cy = 0.87),    // garbage in the bar
+        )
+        val parsed = AppleOfFortuneReader.interpret(
+            BoardReading(ScreenKind.PICKING, 0.9), boxes, cardCashOuts,
+        )
+        assertNull(parsed.state.winnings)
+    }
+
     @Test fun win_screen_prefers_the_centred_you_won_amount() {
         // The bottom bar is gone on a result; "You won 3.08 KSh" sits centred.
         val boxes = listOf(money("3.08 KSh", cx = 0.50, cy = 0.52))
