@@ -31,6 +31,11 @@
             android:name=".ui.setup.SetupActivity"
             android:exported="false" />
 
+        <!-- Game settings: edit the game's rules (stake, ladder step, limits, strategy). -->
+        <activity
+            android:name=".ui.setup.GameSettingsActivity"
+            android:exported="false" />
+
         <!-- Why it stopped and the result (spec §9). -->
         <activity
             android:name=".ui.summary.SummaryActivity"

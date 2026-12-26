@@ -18,6 +18,7 @@ import com.pluck.app.databinding.ActivitySetupBinding
 import com.pluck.app.hands.PluckAccessibilityService
 import com.pluck.app.record.RecordingExport
 import com.pluck.app.record.exportRecording
+import com.pluck.app.settings.PluckPrefs
 import com.pluck.app.ui.overlay.FloatingControlService
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Rules
@@ -52,7 +53,6 @@ class SetupActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         val card = CardRegistry.all().first().card
-        val r = Rules.APPLE_OF_FORTUNE_DEFAULTS
 
         binding.cardName.text = card.name
         binding.cardStatus.text = card.status.name.lowercase()
@@ -64,6 +64,28 @@ class SetupActivity : AppCompatActivity() {
             separator = " · ",
         ) { "×%.2f".format(it.multiplier) }
 
+        renderRules(PluckPrefs.rules(this))
+
+        // Watch-only is the safe default (no taps); Live is opt-in per start.
+        binding.modeGroup.check(binding.modeWatch.id)
+
+        binding.gameSettingsButton.setOnClickListener {
+            settingsLauncher.launch(Intent(this, GameSettingsActivity::class.java))
+        }
+        binding.startButton.setOnClickListener { onStartClicked() }
+        binding.exportButton.setOnClickListener { onExportClicked() }
+
+        showLastCrashIfAny()
+    }
+
+    // Reflect edits made in the game-settings editor when it closes.
+    private val settingsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { renderRules(PluckPrefs.rules(this)) }
+
+    /** Show the current rules in the read-only summary card. */
+    private fun renderRules(r: Rules) {
+        val card = CardRegistry.all().first().card
         binding.valueStake.text = r.stake.toString()
         val cashOutMultiplier = card.multiplierForRow(r.cashOutRow)
         binding.valueCashOut.text = if (cashOutMultiplier != null) {
@@ -75,14 +97,6 @@ class SetupActivity : AppCompatActivity() {
         binding.valueProfit.text = r.sessionProfitTarget.toString()
         binding.valueMaxRounds.text = r.maxRoundsPerSession.toString()
         binding.valueDailyLoss.text = r.dailyLossLimit.toString()
-
-        // Watch-only is the safe default (no taps) until Live is wired up.
-        binding.modeGroup.check(binding.modeWatch.id)
-
-        binding.startButton.setOnClickListener { onStartClicked() }
-        binding.exportButton.setOnClickListener { onExportClicked() }
-
-        showLastCrashIfAny()
     }
 
     /**

@@ -92,6 +92,21 @@
     <string name="eyes_unavailable">Screen capture unavailable</string>
     <string name="overlay_hide">Collapse</string>
     <string name="overlay_show">Show Pluck</string>
+    <string name="setup_game_settings">Game settings</string>
+    <string name="game_settings_title">Game settings</string>
+    <string name="game_settings_subtitle">Set these before you start. They are locked once a session is running.</string>
+    <string name="game_settings_cash_out_row">Cash-out row (ladder step)</string>
+    <string name="game_settings_cash_out_hint">1 = bottom step, up to %1$d</string>
+    <string name="game_settings_tile_strategy">TILE STRATEGY</string>
+    <string name="game_settings_strategy_random">Random</string>
+    <string name="game_settings_strategy_fixed">Fixed column</string>
+    <string name="game_settings_fixed_column">Column (1 = left)</string>
+    <string name="game_settings_save">Save settings</string>
+    <string name="game_settings_err_stake">Enter a valid stake.</string>
+    <string name="game_settings_err_min_stake">Stake must be at least %1$s.</string>
+    <string name="game_settings_err_row">Cash-out row must be between 1 and %1$d.</string>
+    <string name="game_settings_err_amount">Enter valid amounts — all values must be positive.</string>
+    <string name="game_settings_err_column">Column must be between 1 and %1$d.</string>
     <string name="setup_overlay_needed">Allow Pluck to draw over other apps, then tap Start again.</string>
     <string name="setup_accessibility_needed">Live needs Pluck\'s accessibility service. Enable it in the list, then tap Start again.</string>
     <string name="setup_replay_todo">Replay needs saved frames — coming after the Eyes.</string>

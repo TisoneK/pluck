@@ -47,7 +47,6 @@ import com.pluck.app.ui.summary.SummaryActivity
 import com.pluck.core.model.Decision
 import com.pluck.core.model.GameState
 import com.pluck.core.model.Mode
-import com.pluck.core.model.Rules
 import com.pluck.core.model.ScreenKind
 import java.io.File
 import kotlin.math.abs
@@ -215,12 +214,14 @@ class FloatingControlService : LifecycleService() {
         val mode = runCatching { Mode.valueOf(modeName) }.getOrDefault(Mode.WATCH_ONLY)
         // Live taps go through the accessibility service; every other mode never taps.
         val hands = if (mode == Mode.LIVE) AccessibilityHands() else NoOpHands
+        // The owner's saved game settings, read once and locked for this session (spec §5).
+        val rules = PluckPrefs.rules(this)
 
         lifecycleScope.launch(Dispatchers.Default) {
             while (isActive) {
                 val engine = PluckEngine(
                     mode = mode,
-                    rules = Rules.APPLE_OF_FORTUNE_DEFAULTS,
+                    rules = rules,
                     binding = cardBinding,
                     eyes = eyes,
                     hands = hands,
