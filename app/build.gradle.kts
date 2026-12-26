@@ -44,6 +44,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(project(":cards"))
+    implementation(project(":vision"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

@@ -28,6 +28,10 @@ rootProject.name = "pluck"
 include(":core")
 include(":cards")
 
+// Portable recognition logic (the Eyes' interpretation half), no Android — so
+// it unit-tests on the JVM against real reference frames (ADR-1).
+include(":vision")
+
 // Android application: the Eyes (screen reading), Hands (taps), UI, and wiring.
 include(":app")
 
