@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-26T04:51:38Z_
+_Regenerated: 2026-12-26T05:45:00Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-25)
@@ -18,12 +18,13 @@ _Regenerated: 2026-12-26T04:51:38Z_
 - **Baraka** (OF01SS02) — Working — Eyes: session recording + export/share, overlay polish
 
 ## Current task
-- **2026-12-26 — Baraka (OF01SS02, resumed) / claude-opus-4-8** — Overlay readout + recognition correctness, and app navigation, on branch `claude/dreamy-newton-5il5ox`. SLOW DOWN: verify against evidence … — *in-progress*
+- **2026-12-26 — Baraka (OF01SS02, resumed) / claude-opus-4-8** — LIVE screen interaction for Apple of Fortune (the Hands / `TapPlan`) — — *planning (fixing round done & delivered; LIVE not started)*
 
 ## Backlog — High priority (the top of the queue)
-(none)
+| B-2026-12-26-8 | LIVE screen interaction for Apple of Fortune (owner's next feature). `AppleOfFortuneTapPlan.tapFor` is a stub and the card is DRAFT. Needs: (1) expose recognizer geometry to the tap plan — `TapPlan.tapFor(decision, state)` currently gets no pixels, so the tile/start/cash-out coordinates can't be located dynamically; (2) `AccessibilityHands` gesture dispatch via `PluckAccessibilityService`; (3) the §11 safety gates — confirm-each-tap-had-effect, the misaligned-ladder guard (P-2026-12-26-2), couldn't-read⇒don't-tap (§8), limit guards. Money-affecting and NOT on-device-verifiable in this cloud session — plan + build behind WATCH-equivalent dry-run, keep card DRAFT until the owner verifies real taps. Design/approach doc first. |
+| B-2026-12-26-7 | OCR robustness pass per ADR-2 (`docs/adr/0002-ocr-read-reliability.md`): crop+upscale+contrast per money region (extend the vc32 balance crop to stake/winnings), multi-frame confirmation (temporal voting), a never-stored second-look re-capture (verification duplicate frame to beat blur/animation), and a confidence threshold. Make misses rare; the harmless-miss layer (hold, per-field memory, sanity bounds) is already in place. Keep pure parsing/validation in `:vision`. |
 
-_6 medium, 1 low priority row(s) — see tasks/backlog.md_
+_5 medium, 1 low priority row(s) — see tasks/backlog.md_
 
 ## Logs at a glance — open only if your task touches these
 - flaws/log.md (protocol/.context_ledger friction): 5 entries, last added 2026-12-25

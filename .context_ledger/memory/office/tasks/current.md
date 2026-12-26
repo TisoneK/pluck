@@ -7,36 +7,30 @@ its roster row (if left behind) says who was here; check the session
 entry and backlog before starting.
 
 - **Session:** 2026-12-26 — Baraka (OF01SS02, resumed) / claude-opus-4-8
-- **Task:** Overlay readout + recognition correctness, and app navigation, on branch `claude/dreamy-newton-5il5ox`. SLOW DOWN: verify against evidence + follow protocol before building more (owner flagged repeated "build-before-verify").
-- **Status:** in-progress
+- **Task:** LIVE screen interaction for Apple of Fortune (the Hands / `TapPlan`) —
+  the next feature after the overlay-readout + recognition fixing round wrapped.
+- **Status:** planning (fixing round done & delivered; LIVE not started)
 
-## Owner's open points (enumerated — Rule #13)
-Shipped this session (vc24–vc27, pushed to branch; builds + `:vision`/`:app` unit
-tests pass; ledger gates passed). NONE on-device-verified — no device in this cloud
-session, so these await the owner's test:
-1. [shipped vc24] Readout holds last-good state via time window (HOLD_MS), not tick count.
-2. [shipped vc24] Collapsed bubble tinted by state (emerald/gold/red/grey).
-3. [shipped vc25] Win/loss recognition reworked to board-dim + action-button (wide
-   margins) instead of the razor-thin jungle fraction. Verified only vs the 8 fixtures.
-4. [shipped vc26] Settings screen + "Record entire session" diagnostic opt-in.
-5. [shipped vc27] Pause/out-of-game holds last balance+row (no dashes); row is 1-based.
-6. [shipped vc28] Bottom-nav shell — Games/History/Settings/About (MainActivity + fragments;
-   Games lists game cards → SetupActivity; History/Settings activities folded into fragments).
+## Fixing round — DONE this session (vc24–vc35, branch `claude/dreamy-newton-5il5ox`)
+Builds + `:vision`/`:app` unit tests + ledger gates pass on every commit; branch-only.
+Two owner on-device recordings drove vc30+; owner confirms recorder + eyes work on-device.
+- vc24 hold-window + bubble tint · vc25 win/loss recognition · vc26 Settings + record-all ·
+  vc27 pause-hold + 1-based row · vc28 bottom-nav shell · vc29 dead-string cleanup ·
+  vc30 status colour-by-text + gold pause + "Watch" · vc31 winnings delta · vc32 account
+  balance on non-game screens (nested currency gate) · vc33 idle-vs-pause + winnings sanity ·
+  vc34 "Waiting…" label · vc35 loss always red-negative (stake remembered).
+- ADR-2 written: `docs/adr/0002-ocr-read-reliability.md` (+ ADR index).
 
-Still open / owed:
-- A. **Verify, don't build.** Get real on-device recordings (owner: LIGHT + DARK mode,
-  Settings → "Record entire session" → play → Stop → Export) — the 8 committed fixtures
-  are the ONLY evidence here. Theme mismatch (device dark vs fixtures) is a live risk.
-- C. Account-balance OCR on the lobby (outside the board) — separate target; optional.
-- D. LIVE autonomous tapping (deferred) — dynamic tap targeting + result detection.
-- E. Backlog: B-2026-12-26-4 (UI copy review), B-2026-12-26-5 (Robolectric gating test),
-  B-2026-12-26-6 (classifier gap — needs the real frames from point A).
-- F. Owner naming note: "fragment" is the Android class; wording in comments/docs may say
-  "screen/tab" but class names stay. (cosmetic; not blocking)
+## Next — LIVE interaction (the feature to build)
+The owner asked to move to "interacting with the screen". Core gap: `AppleOfFortuneTapPlan.tapFor`
+is a STUB (returns null), the card is DRAFT, and `TapPlan.tapFor(decision, state)` gets no pixel
+geometry, so taps can't be targeted dynamically. Plan the architecture change (expose recognizer
+geometry to the tap plan) and the §11 safety gates BEFORE building — this is money-affecting and
+cannot be on-device-verified here. Safety anchors: P-2026-12-26-2 (misaligned-ladder guard at the
+act layer), spec §8 (couldn't-read ⇒ don't tap), confirm-each-tap-had-effect.
 
-## Evidence examined (this session)
-All 8 reference frames in `vision/src/test/resources/appleoffortune/` now viewed:
-01_lobby (Games tab — Apple Of Fortune among Thimbles/Crash/Crystal/…), 02_board_fresh
-(READY), 03_board_midround (PICKING), 04_result_win, 05_result_loss, 06_loading_blank,
-07_splash_logo, 08_lobby_sports (Top/sports — outside the games list). No NEW screenshots
-were attached to the conversation or added to the repo; these fixtures are all I have.
+## Still owed / notes
+- OCR robustness pass (ADR-2 planned rows: crop+upscale, multi-frame voting, second-look
+  re-capture) — see backlog B-2026-12-26-7.
+- Owner is testing vc35; fold any readout fixes before/alongside LIVE.
+- "fragment" = Android class name (kept); comments may say screen/tab (cosmetic).
