@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-26T07:29:15Z_
+_Regenerated: 2026-12-26T09:09:49Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-25)

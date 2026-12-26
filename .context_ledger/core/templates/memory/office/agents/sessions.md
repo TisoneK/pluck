@@ -27,3 +27,10 @@ re-seeded into the new office explicitly, and nothing else carries over.
 - vc40/0.5.25: Games list card is now logo + name + status (was verbose tiles/rows/cash-out numbers). Added CardBinding.iconRes; Apple of Fortune gets an apple mark (placeholder). Detail/mode/settings stay on the game screen.
 - vc41/0.5.26: redesigned the game setup screen — hero (logo+name+status), "How it runs" mode selector with a plain-language hint per mode, "Your plan" as two tiles (stake, cash-out), rest behind Game settings. Removed the all-caps labels, the specs dump and the six-row rules table.
 - Context: owner's device blocks accessibility via work policy, so Live taps can't be verified on it; Watch + Show tap targets validates aim without accessibility.
+
+## 2026-12-26 — brand palettes + Settings redesign (vc44/0.5.29)
+- Appearance: 4 switchable brand palettes (Green default, Berry, Indigo, Teal), each a full M3 theme overlay (shared neutrals, distinct accent, light+dark). Applied per-activity via new ThemedActivity base; Settings picker recreates UI to apply live.
+- Settings: grouped cards + per-row leading icons + section headers; trimmed wording to self-explanatory titles; folded entire-session choice into "What to record: Gameplay/Everything"; kept autosave/location/retention/clear.
+- Removed the "LIVE" chip on the game list card; tightened Setup spacing (compact by default).
+- Earlier this turn also shipped: vc40 clean game card, vc41 setup redesign, vc42 status-bar inset + cash-out label, vc43 recording controls/autosave.
+- Still pending: build the Replay feature (reuse the autosaved recording).
