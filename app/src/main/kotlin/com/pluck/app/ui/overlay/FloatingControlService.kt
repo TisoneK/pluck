@@ -24,6 +24,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.color.MaterialColors
@@ -207,7 +208,7 @@ class FloatingControlService : LifecycleService() {
 
     /** Fill the live readout panel (main thread): what the Eyes see and the would-be move. */
     private fun showReadout(state: GameState, decision: Decision) {
-        binding.status.text = ""
+        setCaptureLine(getString(R.string.readout_recording), recording = true)
         binding.stateChip.text = screenLabel(state.screen)
         tintChip(state.screen)
         binding.balanceValue.text = state.balance?.let { "%.2f".format(it.cents / 100.0) } ?: "—"
@@ -237,6 +238,7 @@ class FloatingControlService : LifecycleService() {
      * text. The loop keeps observing and resumes on the next good read.
      */
     private fun showPaused() {
+        setCaptureLine(getString(R.string.readout_paused_status), recording = false)
         binding.stateChip.text = getString(R.string.screen_paused)
         binding.stateChip.backgroundTintList =
             ColorStateList.valueOf(MaterialColors.getColor(binding.stateChip, MaterialR.attr.colorSurfaceVariant))
@@ -245,6 +247,21 @@ class FloatingControlService : LifecycleService() {
         binding.rowValue.text = DASH
         binding.ladderValue.text = getString(R.string.readout_paused_note)
         binding.moveText.text = getString(R.string.readout_paused_waiting)
+    }
+
+    /** The small line under the header: a red dot + "Recording…" while live, plain "Paused" otherwise. */
+    private fun setCaptureLine(text: String, recording: Boolean) {
+        binding.status.text = text
+        binding.status.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (recording) R.drawable.ic_rec_dot else 0, 0, 0, 0,
+        )
+        binding.status.compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
+        if (recording) {
+            TextViewCompat.setCompoundDrawableTintList(
+                binding.status,
+                ColorStateList.valueOf(MaterialColors.getColor(binding.status, MaterialR.attr.colorError)),
+            )
+        }
     }
 
     private fun screenLabel(screen: ScreenKind): String = getString(
