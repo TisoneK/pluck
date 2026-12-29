@@ -54,4 +54,13 @@ class LadderReaderTest {
     @Test fun few_labels_are_low_confidence() {
         assertTrue(LadderReader.read(labelColumn(listOf(1.23, 1.54))).confidence < 0.6)
     }
+
+    @Test fun readLabels_carries_each_multiplier_with_its_row_y_bottom_first() {
+        val labels = LadderReader.readLabels(labelColumn(listOf(1.23, 1.54, 1.93)))
+        assertEquals(listOf(1.23, 1.54, 1.93), labels.map { it.multiplier })
+        // bottom row (row 1, 1.23) is lowest on screen = largest Y, listed first.
+        assertTrue("rows must descend in Y", labels.zipWithNext().all { (a, b) -> a.centerY > b.centerY })
+        // Y matches the synthetic layout (row 1 at ~0.80).
+        assertEquals(0.80, labels.first().centerY, 1e-9)
+    }
 }

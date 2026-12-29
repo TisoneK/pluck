@@ -6,6 +6,13 @@ import kotlin.math.abs
 data class LadderReading(val multipliers: List<Double>, val confidence: Double)
 
 /**
+ * One multiplier label read from the left ladder column, with its vertical centre
+ * (ratio) so a caller can find the row's tiles at that Y (ADR-3). The multiplier
+ * is the row's unique key; [centerY] locates the row on this frame.
+ */
+data class LadderLabel(val multiplier: Double, val centerY: Double, val confidence: Double)
+
+/**
  * Where a read ladder window sits within a known full ladder. The board scrolls
  * and shows ~8 of 10 rows, so the read values are a contiguous slice of the full
  * ladder starting at [Aligned.offset] (0-based) — i.e. read[i] is full row
@@ -37,13 +44,22 @@ object LadderReader {
 
     /** Extract the ladder from [boxes], ordered bottom row (smallest) first. */
     fun read(boxes: List<TextBox>): LadderReading {
-        val labels = boxes
-            .filter { it.right <= LABEL_COLUMN_MAX && it.centerY in LABEL_MIN_Y..LABEL_MAX_Y }
-            .mapNotNull { box -> parseMultiplier(box.text)?.let { mult -> mult to box } }
-            .sortedByDescending { (_, box) -> box.centerY } // bottom of screen = row 1
-        val multipliers = labels.map { it.first }
-        return LadderReading(multipliers, confidenceFor(multipliers, labels.map { it.second.confidence }))
+        val labels = readLabels(boxes)
+        val multipliers = labels.map { it.multiplier }
+        return LadderReading(multipliers, confidenceFor(multipliers, labels.map { it.confidence }))
     }
+
+    /**
+     * The multiplier labels of the left ladder column, each with its vertical
+     * centre, ordered bottom row (smallest multiplier) first. One place filters
+     * the label column so [read] and the revealed-board reader agree on what a
+     * ladder label is (ADR-3).
+     */
+    fun readLabels(boxes: List<TextBox>): List<LadderLabel> =
+        boxes
+            .filter { it.right <= LABEL_COLUMN_MAX && it.centerY in LABEL_MIN_Y..LABEL_MAX_Y }
+            .mapNotNull { box -> parseMultiplier(box.text)?.let { mult -> LadderLabel(mult, box.centerY, box.confidence) } }
+            .sortedByDescending { it.centerY } // bottom of screen = row 1
 
     /** Find where [read] fits as a contiguous slice of [full] (by value). */
     fun align(read: List<Double>, full: List<Double>): Alignment {

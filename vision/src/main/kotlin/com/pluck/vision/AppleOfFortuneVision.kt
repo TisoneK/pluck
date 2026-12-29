@@ -71,6 +71,34 @@ object AppleOfFortuneVision {
         }
     }
 
+    /** What a revealed tile cell shows (ADR-3): a bomb, a safe apple, or unreadable. */
+    enum class RevealCell { BOMB, SAFE, AMBIGUOUS }
+
+    /**
+     * Classify one revealed tile cell by its **background** colour (ADR-3): on the
+     * end-of-round reveal a safe tile is a red apple on a **green** background and a
+     * bomb is the pale apple-core on a **red** background, so the dominant colour of
+     * the cell area is the discriminator. [cx]/[cy] are the cell centre and
+     * [halfW]/[halfH] its half-size, all in frame ratios.
+     *
+     * Returns [RevealCell.AMBIGUOUS] unless one colour clearly dominates and fills
+     * at least [REVEAL_FILL_MIN] of the cell — that gate is what stops this firing
+     * on a normal climbing board (wood/sprout tiles) or the dimmed result overlay,
+     * where neither background is vivid. The thresholds are proven on synthetic
+     * cells; they are refined/verified on the owner's real reveal recordings.
+     */
+    fun revealCell(img: PixelImage, cx: Double, cy: Double, halfW: Double, halfH: Double): RevealCell {
+        val x0 = cx - halfW; val x1 = cx + halfW
+        val y0 = cy - halfH; val y1 = cy + halfH
+        val green = fraction(img, x0, y0, x1, y1) { r, g, b -> g > 90 && g > r * 1.2 && g > b * 1.2 }
+        val red = fraction(img, x0, y0, x1, y1) { r, g, b -> r > 110 && r > g * 1.25 && r > b * 1.25 }
+        return when {
+            green >= REVEAL_FILL_MIN && green >= red -> RevealCell.SAFE
+            red >= REVEAL_FILL_MIN && red > green -> RevealCell.BOMB
+            else -> RevealCell.AMBIGUOUS
+        }
+    }
+
     /**
      * X-centres (ratios) of the 5 tile columns, for the tap plan. Measured from a
      * real board frame: the grid spans ~0.14–0.86, to the right of the ladder-label
@@ -131,4 +159,10 @@ object AppleOfFortuneVision {
     private const val RESULT_BUTTON_MIN = 0.05
     private const val LOSS_WHITE_MIN = 0.015
     private const val PICKING_GREEN_MIN = 0.20
+
+    // A revealed cell's background must fill at least this fraction of the cell to
+    // count as a confident bomb/safe read; below it the cell is AMBIGUOUS and the
+    // row is dropped (couldn't-read ⇒ record nothing — spec §8). Set for a vivid
+    // reveal; to be refined on the owner's real reveal frames (ADR-3).
+    private const val REVEAL_FILL_MIN = 0.35
 }

@@ -2,6 +2,7 @@ package com.pluck.core.logbook
 
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Money
+import com.pluck.core.model.RevealedBoard
 import com.pluck.core.model.RoundResult
 import com.pluck.core.model.StopReason
 
@@ -24,6 +25,13 @@ data class RoundRecord(
     val balanceAfter: Money?,
     /** Any error noted during the round, else null. */
     val error: String? = null,
+    /**
+     * The full revealed board for this round — per ladder row, which column(s)
+     * held the stale-apple bomb — stitched across the end-of-round reveal frames
+     * (ADR-3, B-2026-12-29-1). Null when the round produced no confident reveal
+     * read (couldn't-read ⇒ record nothing, never a guess — spec §8).
+     */
+    val revealedBoard: RevealedBoard? = null,
 )
 
 /**
