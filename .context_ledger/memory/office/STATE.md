@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-29T20:32:02Z_
+_Regenerated: 2026-12-29T20:59:31Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-29)
@@ -16,15 +16,14 @@ _Regenerated: 2026-12-29T20:32:02Z_
 
 ## Office — who's in, right now
 - **Imani** (OF01SS03) — Working — Core incident FIXED; main target (pattern/sessions realign) still open
-- **Jabari** (OF01SS04) — Working — Implement B-2026-12-29-1 — full-board capture (per-round revealed bombs, cross-frame st…
 
 ## Current task
-- **2026-12-26 — Baraka (OF01SS02, resumed) / claude-opus-4-8** — LIVE screen interaction for Apple of Fortune (the Hands / `TapPlan`) — — *LIVE step 2 built & delivered (vc37 — real taps wired e2e, behind safety gates); owner to run the on-device verification, then build+merge*
+- **— (idle; no task in progress)** — none — last session (Jabari OF01SS04, 2026-12-29) shipped B-2026-12-29-1 — *idle. Open items for the next session: (1) owner on-device verify + merge*
 
 ## Backlog — High priority (the top of the queue)
 | B-2026-12-26-8 | LIVE screen interaction for Apple of Fortune (owner's next feature). `AppleOfFortuneTapPlan.tapFor` is a stub and the card is DRAFT. Needs: (1) expose recognizer geometry to the tap plan — `TapPlan.tapFor(decision, state)` currently gets no pixels, so the tile/start/cash-out coordinates can't be located dynamically; (2) `AccessibilityHands` gesture dispatch via `PluckAccessibilityService`; (3) the §11 safety gates — confirm-each-tap-had-effect, the misaligned-ladder guard (P-2026-12-26-2), couldn't-read⇒don't-tap (§8), limit guards. Money-affecting and NOT on-device-verifiable in this cloud session — plan + build behind WATCH-equivalent dry-run, keep card DRAFT until the owner verifies real taps. Design/approach doc first. |
 | B-2026-12-26-7 | OCR robustness pass per ADR-2 (`docs/adr/0002-ocr-read-reliability.md`): crop+upscale+contrast per money region (extend the vc32 balance crop to stake/winnings), multi-frame confirmation (temporal voting), a never-stored second-look re-capture (verification duplicate frame to beat blur/animation), and a confidence threshold. Make misses rare; the harmless-miss layer (hold, per-field memory, sanity bounds) is already in place. Keep pure parsing/validation in `:vision`. |
-| B-2026-12-29-1 | Capture the FULL revealed board (row-by-row stale-apple columns) at every round-end in Watch recordings/logging — today the app scrolls row 1 off-screen at round-end, so the owner's "row-1 bomb holds a spot for a run of rounds, then shifts" hypothesis is untestable (~1-2 row-1 reveals/session in the 7 zips). With per-round full-board logging, the time-ordered position table fills densely and the pattern proves out or dies. See `reviews/2026-12-29-pattern-review.md` "Realigned analysis"; enables B-2026-12-26-1 (pattern track). (raised by owner, 2026-12-29) |
+| B-2026-12-29-1 | Capture the FULL revealed board (row-by-row stale-apple columns) at every round-end in Watch recordings/logging — today the app scrolls row 1 off-screen at round-end, so the owner's "row-1 bomb holds a spot for a run of rounds, then shifts" hypothesis is untestable (~1-2 row-1 reveals/session in the 7 zips). With per-round full-board logging, the time-ordered position table fills densely and the pattern proves out or dies. See `reviews/2026-12-29-pattern-review.md` "Realigned analysis"; enables B-2026-12-26-1 (pattern track). (raised by owner, 2026-12-29) — **BUILT, PR #1 open (do NOT merge): ADR-3; per-frame reveal read + stitch in :vision, persist in logbook + time-ordered `boards.jsonl` in the recording zip. Blocked on owner on-device Watch run to tune colour thresholds/reveal-gate + confirm multi-frame stitch (vivid reveal frames aren't in-repo). Delete row on verify+merge.** |
 
 _5 medium, 1 low priority row(s) — see tasks/backlog.md_
 
@@ -34,5 +33,5 @@ _5 medium, 1 low priority row(s) — see tasks/backlog.md_
 - plans/decisions.md (ADRs in force — respected, not relitigated): 1 entry, last added 2026-12-26
 
 ## Collaboration
-- 2 event(s) on file; most recent: `20261223T095836Z-Amani-69043e91.json`
+- 4 event(s) on file; most recent: `20261229T205755Z-Jabari-669db8ca.json`
 - Full trail + rules: `memory/collaboration/README.md`; live status: `ledger-collab status --session <S> --issue <slug>`
