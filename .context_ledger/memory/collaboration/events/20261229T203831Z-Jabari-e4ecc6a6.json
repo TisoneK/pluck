@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "20261229T203831Z-Jabari-e4ecc6a6",
+  "type": "claim",
+  "session": "OF01SS04",
+  "agent": "Jabari",
+  "created": "2026-12-29T20:38:31Z",
+  "issue": "b-2026-12-29-1-fullboard",
+  "body": "B-2026-12-29-1 full-board capture: pure revealed-board reader + stitch in :vision, lifecycle wiring + persistence in :app",
+  "paths": ["vision/src/main/kotlin/com/pluck/vision/", "vision/src/test/kotlin/com/pluck/vision/", "app/src/main/kotlin/com/pluck/app/engine/", "app/src/main/kotlin/com/pluck/app/record/", "app/src/main/kotlin/com/pluck/app/eyes/", "core/src/main/kotlin/com/pluck/core/logbook/", "docs/adr/"],
+  "refs": [],
+  "option": null,
+  "selected": null,
+  "owner": null,
+  "participants": []
+}
