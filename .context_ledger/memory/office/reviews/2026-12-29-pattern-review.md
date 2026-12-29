@@ -6,6 +6,14 @@ Review-only. Source: the **7 watch-only recordings** in the owner's
 recognition read of Apple of Fortune (LineBet). UI read is a separate report:
 `reviews/2026-12-29-ui-review.md`.
 
+> **⚠ CORRECTION (2026-12-29, same session):** the "RNG / no positional pattern /
+> nothing to mine" Headline + Deep-dive below tested the WRONG question (marginal
+> uniformity via a pooled χ², which erases time order) — not the owner's actual
+> hypothesis (a row's stale apple holds one spot for a *run of rounds*, then shifts).
+> The odds model stands; the "pattern is settled" dismissal does **not**. See
+> **"Realigned analysis"** at the bottom — the pattern question is NOT settled, it is
+> **under-sampled**.
+
 ## Which recordings
 - **Already analysed in vc39:** `1798242618239`, `1798245273209`, `1798258654949`,
   `1798262597823`.
@@ -94,3 +102,40 @@ and enforce sane cash-out + stop-loss; (b) recognition ground-truth (tile/row/bo
 reveal layout). **Recommendation:** do not build or market a predictor (reaffirms vc39).
 Pluck's leverage is **disciplined execution** — fixed stake, pre-set cash-out, strict
 stop-loss / daily-loss (already in `Rules`) — and **reliable recognition**, not forecasting.
+
+---
+
+## ⚠ Realigned analysis — the pattern question is NOT settled (2026-12-29, Imani, same session)
+
+Correction to the Headline + Deep-dive above. Their χ² **pooled** bomb columns across rounds
+and rows → only *marginal* uniformity. The owner's hypothesis is **temporal**: on a row the
+stale apple holds one spot for a RUN of rounds, then shifts (restart resets it). Pooling can't
+see that. Odds model (bombs/row, ~1% edge) stands; the **"pattern settled / nothing to mine"
+dismissal was premature.**
+
+**Measurement:** stale-apple column per round, TIME ORDER, row 1 first (bomb = apple core;
+col 1-5 L→R; row 1 = x1.23 bottom).
+
+**Row 1 bomb, every readable reveal (time order):**
+- S1 1798242618239 (bust→112): col 3 (center)
+- S3 1798258654949 (bust→99.8): col 5 (rightmost)
+- S6 1798273423233 f17: col 5 · f31/32 (same round): col 5
+- S7 1798557799180 (bust→0.7, latest): col 4 (2nd-from-right)
+- Player row-1 picks (S6 play frames): col 3, col 1 — both avoid col 5.
+
+**Findings (honest):**
+- Reveals are REAL per-round boards (differ each round) — position tracking is valid.
+- Within S6 both readable row-1 bombs = col 5 + picks avoided col 5 → *consistent* with "it
+  holds for a run", but n=2 reveals = suggestive, NOT proof.
+- Across sessions row 1 varied (3/5 col 5) → fits "new pattern each visit"; leans RIGHTMOST,
+  not the owner's "2nd from right" (col 4 seen once).
+- Rows 2-4 (more sampled) varied/unpatterned round-to-round. No clean "trap" frame caught.
+
+**Verdict:** owner's observation PLAUSIBLE, NOT contradicted — but recordings **too sparse to
+confirm**: the app auto-scrolls row 1 off-screen at round-end ⇒ ~1-2 row-1 reveals/session.
+Do NOT mark "confirmed", nor revert to "settled RNG", on this data.
+
+**Blocker → backlog B-2026-12-29-1:** log the FULL revealed board (row-by-row bomb columns) at
+every round-end, not just the scrolled screenshot. Then the time-ordered table fills densely and
+the persistence claim proves out or dies. Working extraction (contact sheets + brightened
+reveals from the 7 zips) is in scratchpad, not committed.

@@ -126,3 +126,11 @@ Written into `core/templates/memory/office/agents/sessions.md` by mistake (2026-
 ## 2026-12-29 — core incident resolved (Imani OF01SS03)
 - Core restored via `ledger-sync rollback` (owner-approved; commit 4433de0); `ledger-sync verify` passes (2.5.2). The 5 entries above are the rescued copy — they now live only here. Incident flaw → FIXED.
 - **Main target still OPEN:** the pattern/sessions work was never realigned — that remains the real unfinished item (not this incident).
+
+---
+## 2026-12-29 — pattern work REALIGNED + analysed (Imani OF01SS03)
+- Owner realigned the "pattern" goal: it is **temporal** — row-1 stale apple holds one column for a RUN of rounds, then shifts (restart resets it) — NOT the marginal-uniformity χ² first run (that pooled across rounds, erasing time order; it tested the wrong question).
+- Re-measured row-1 bomb column **per round, in time order** across all 7 zips (built contact sheets + brightened reveals; scratchpad only, not committed). Row-1 bomb: S1 col3, S3 col5, S6 col5+col5, S7 col4; S6 player picks col3/col1 (avoid col5).
+- **Verdict: plausible, NOT confirmed.** Within S6 row-1 repeated at col5 (+ picks avoided it) = consistent with owner; but ~1-2 row-1 reveals/session (app scrolls row1 off at round-end) ⇒ too sparse; clustering leans RIGHTMOST, not "2nd from right". Rows 2-4 look unpatterned.
+- Corrected `reviews/2026-12-29-pattern-review.md` (added "Realigned analysis"; flagged the "settled RNG/nothing to mine" headline as mis-aimed). Logged backlog **B-2026-12-29-1** (capture full revealed board per round) — the real next step, a product/capture change, not more analysis of these files.
+- Owned a pre-existing core-integrity incident earlier same session (see entry above): rescued leaked vc40-46 history, `ledger-sync rollback` (owner-approved, 4433de0), verify passes.
