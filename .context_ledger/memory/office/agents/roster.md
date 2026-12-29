@@ -61,7 +61,6 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
-| Imani | OF01SS03 | claude-opus-4-8 | Evidence review (review-only): UI + pattern reviews, then deep predictability dive on the recordings | Working | Deep dive done: AoF is RNG, bombs 1/2/3/4 per row confirmed on 3 reveals, columns uniform (χ²=3.67), RTP ~99% every row → unpredictable; don't build a predictor |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,

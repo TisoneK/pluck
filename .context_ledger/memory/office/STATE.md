@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-26T09:53:01Z_
+_Regenerated: 2026-12-29T18:07:53Z_
 
 ## Standing params
 - **Core:** 2.5.2 (locked, verified 2026-12-25)
@@ -15,7 +15,7 @@ _Regenerated: 2026-12-26T09:53:01Z_
 - Full params: `memory/workflows/active.md`
 
 ## Office — who's in, right now
-- **Baraka** (OF01SS02) — Working — Eyes: session recording + export/share, overlay polish
+(office empty — no live roster rows)
 
 ## Current task
 - **2026-12-26 — Baraka (OF01SS02, resumed) / claude-opus-4-8** — LIVE screen interaction for Apple of Fortune (the Hands / `TapPlan`) — — *LIVE step 2 built & delivered (vc37 — real taps wired e2e, behind safety gates); owner to run the on-device verification, then build+merge*
@@ -27,7 +27,7 @@ _Regenerated: 2026-12-26T09:53:01Z_
 _5 medium, 1 low priority row(s) — see tasks/backlog.md_
 
 ## Logs at a glance — open only if your task touches these
-- flaws/log.md (protocol/.context_ledger friction): 5 entries, last added 2026-12-25
+- flaws/log.md (protocol/.context_ledger friction): 6 entries, last added 2026-12-29
 - inefficiencies/log.md (project code/env friction): 0 entries
 - plans/decisions.md (ADRs in force — respected, not relitigated): 1 entry, last added 2026-12-26
 
