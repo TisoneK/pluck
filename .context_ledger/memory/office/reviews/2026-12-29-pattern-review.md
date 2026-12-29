@@ -57,3 +57,40 @@ build a predictor.
 Pattern side is settled (RNG, model stable). Product gate unchanged: owner on-device e2e of
 real LIVE taps before merging vc37. For richer offline analysis, a per-frame log (detected
 row / balance / winnings / decision) would help — today's `session.json` holds counts only.
+
+---
+
+## Deep dive — can the outcome be predicted? (appended same session)
+**Question (owner):** do the recordings reveal a predictable pattern?
+**Answer: No. Apple of Fortune is RNG; the outcome is not predictable from any
+screen-observable state.** Evidence:
+
+**1. Structure, from the multiplier ladder (10 rows)**
+`1.23, 1.54, 1.93, 2.41, 4.02, 6.71, 11.18, 27.97, 69.93, 349.68`. Per-row step ratios =
+**1.25** (r1-4), **1.667** (r5-7), **2.5** (r8-9), **5.0** (r10) ⇒ survival P =
+**0.8 / 0.6 / 0.4 / 0.2** ⇒ **bombs per row = 1 / 2 / 3 / 4** (of 5 tiles).
+
+**2. Confirmed empirically** on 3 independent reveal frames (`258 f10`, `557 f16`,
+`273 f30`): per-row bomb COUNT = **1,1,1,1,2,2,2** in all three (rows 1-7 clean; row 8 = 3).
+Exactly matches the ladder.
+
+**3. No positional bias.** Bomb column over 30 bombs (rows 1-7 × 3 reveals):
+C1=5 C2=9 C3=4 C4=4 C5=8; uniform-expected 6 each; **χ²=3.67 (df=4, crit 9.49) ⇒ uniform**.
+The bomb column within a row is random.
+
+**4. House edge ~1% (RTP ≈ 98.4–99.0%), near-flat across cash-out rows.** Reach% / EV:
+r1 80.0%/0.984 · r2 64.0%/0.986 · r3 51.2%/0.988 · r4 41.0%/0.987 · r5 24.6%/0.988 ·
+r6 14.7%/0.989 · r7 8.9%/0.989 · r8 3.5%/0.990 · r9 1.4%/0.990 · r10 0.28%/0.990. **Every
+cash-out is −EV;** higher rows = marginally better RTP but collapsing reach (variance, not edge).
+
+**5. Decisive point (structural, not statistical):** the bomb layout is dealt server-side
+per round and revealed only AFTER the pick. The screen shows nothing before the pick that
+correlates with the outcome — the recordings contain the *result*, never a pre-tell. No
+amount of frame analysis yields a predictor; the predictive information isn't in the
+observable state. Rounds are independent (no streaks; "due for a win" is the gambler's fallacy).
+
+**What the recordings ARE good for:** (a) the exact odds model → lets Pluck compute EV/variance
+and enforce sane cash-out + stop-loss; (b) recognition ground-truth (tile/row/bomb visuals,
+reveal layout). **Recommendation:** do not build or market a predictor (reaffirms vc39).
+Pluck's leverage is **disciplined execution** — fixed stake, pre-set cash-out, strict
+stop-loss / daily-loss (already in `Rules`) — and **reliable recognition**, not forecasting.
