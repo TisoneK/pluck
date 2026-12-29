@@ -61,6 +61,7 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
+| Imani | OF01SS03 | claude-opus-4-8 | Resumed: owning a core-integrity incident + logging the honest miss | Working | MAIN TARGET NOT achieved (logged); core/ corrupted (vc40-46 leaked into template) — entries rescued, `ledger-sync rollback` pending owner go-ahead |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,

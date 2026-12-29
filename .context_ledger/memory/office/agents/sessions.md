@@ -91,3 +91,33 @@ re-seeded into the new office explicitly, and nothing else carries over.
 - **Correction (owner, same session):** owner wanted UI and pattern kept as **separate reviews**, not combined. Split the combined `2026-12-29-review.md` into `2026-12-29-ui-review.md` (app screenshots) + `2026-12-29-pattern-review.md` (session recordings); removed the combined doc. Those two files are the reports for this session.
 - **Deep dive (predictability):** tested "can the patterns be predicted?" — AoF is RNG: bombs 1/2/3/4 per row (confirmed on 3 reveals), bomb column uniform (χ²=3.67), RTP ~99% every cash-out (all −EV), outcome server-dealt with no on-screen pre-tell ⇒ unpredictable. Verdict: don't build a predictor; leverage = disciplined execution + recognition. Appended to `reviews/2026-12-29-pattern-review.md`.
 - **Close-out / handoff (HONEST — misalignment flagged):** reviews + deep-dive were delivered, BUT the owner flagged two real problems: (1) the agent drifts to ledger/commit/close-out and loses the thread ("once you go to the ledger you forget everything else"); (2) the goal of the "pattern/sessions" work was **never pinned down** — the agent produced a confident "it's RNG" answer that may not be what was asked ("I don't even think we are aligned"). **The review conclusions stand on their own, but whether they served the actual need is UNRESOLVED.** NEXT SESSION on this item: realign with the owner on what the "pattern/sessions" work should deliver for the product BEFORE producing — do NOT assume the predictability write-up closed it. Protocol gap (shallow for exploratory/co-discovered work) logged in `flaws/log.md` (2026-12-29, this session) for the core maintainer. Product task unchanged: LIVE/Hands vc37 → owner on-device verify → merge.
+- **Resumed (2026-12-29) — MAIN TARGET NOT ACHIEVED (owner instruction to log this plainly):** the session's main target — delivering what the owner actually needed from the "sessions/pattern" work — was **NOT achieved**. Reviews + an RNG predictability deep-dive were produced, but the goal was never aligned on and (owner's call) was not what was wanted. Recording this as a **miss, not a success**.
+- **Owned a core-integrity incident (found unprompted; did NOT disclaim it):** `ledger-sync verify` FAILS — `core/templates/memory/office/agents/sessions.md` ≠ `core/MANIFEST.sha256`. Cause: **5 real session entries (vc40/41, vc44, vc45, vc46 — 2026-12-26, Baraka) were written into the CORE TEMPLATE** instead of this log (a "never write under core/" violation; manifest never regenerated). Effect: core corrupted AND this log was missing vc40-46 history. Rescued the 5 entries below (verbatim) so nothing is lost; incident logged in `flaws/log.md` (2026-12-29); core-restore via `ledger-sync rollback` teed up for **owner go-ahead** (rewrites core — not run unilaterally).
+
+---
+## Recovered entries — leaked into the core template (recovered 2026-12-29 by Imani OF01SS03)
+Written into `core/templates/memory/office/agents/sessions.md` by mistake (2026-12-26, Baraka OF01SS02) and missing from this log. Recovered here verbatim to preserve the history; out of chronological order because recovered late. Core will be restored to pristine via `ledger-sync rollback` (pending owner go-ahead), which drops them from the template.
+
+## 2026-12-26 — UI polish: clean Games list + redesigned setup
+- vc40/0.5.25: Games list card is now logo + name + status (was verbose tiles/rows/cash-out numbers). Added CardBinding.iconRes; Apple of Fortune gets an apple mark (placeholder). Detail/mode/settings stay on the game screen.
+- vc41/0.5.26: redesigned the game setup screen — hero (logo+name+status), "How it runs" mode selector with a plain-language hint per mode, "Your plan" as two tiles (stake, cash-out), rest behind Game settings. Removed the all-caps labels, the specs dump and the six-row rules table.
+- Context: owner's device blocks accessibility via work policy, so Live taps can't be verified on it; Watch + Show tap targets validates aim without accessibility.
+
+## 2026-12-26 — brand palettes + Settings redesign (vc44/0.5.29)
+- Appearance: 4 switchable brand palettes (Green default, Berry, Indigo, Teal), each a full M3 theme overlay (shared neutrals, distinct accent, light+dark). Applied per-activity via new ThemedActivity base; Settings picker recreates UI to apply live.
+- Settings: grouped cards + per-row leading icons + section headers; trimmed wording to self-explanatory titles; folded entire-session choice into "What to record: Gameplay/Everything"; kept autosave/location/retention/clear.
+- Removed the "LIVE" chip on the game list card; tightened Setup spacing (compact by default).
+- Earlier this turn also shipped: vc40 clean game card, vc41 setup redesign, vc42 status-bar inset + cash-out label, vc43 recording controls/autosave.
+- Still pending: build the Replay feature (reuse the autosaved recording).
+
+## 2026-12-26 — Replay feature (vc45/0.5.30)
+- Replay (spec §6): new ReplayActivity runs the real PluckEngine in Mode.REPLAY over ReplayScreenReader + RecognizingEyes with NoOpHands — no capture, no taps, no money.
+- Steps a saved Watch recording's frames at a watchable pace; shows each frame, the Eyes' screen-state read, and the Brain's would-be decision (start/pick/cash-out/wait/stop); pause/resume + frame counter; ends cleanly when frames run out.
+- confirmReads=1 / minConfidence=0 so each deduped frame yields one decision.
+- Setup → Replay now opens the latest recording, or a chooser when several exist; nudges to Watch first if none.
+- Pending: owner to run LIVE taps on a non-managed device, then build + merge to main (first merge for this branch; confirm PR vs direct).
+
+## 2026-12-26 — teal default + light/dark + setup LIVE removal (vc46/0.5.31)
+- Teal is now the base palette (md_* = teal, light + dark); Green is a selectable overlay (Theme.Pluck.Green). Default themeChoice = teal; bubble + all screens open teal.
+- Appearance: added Light/Dark/System control, applied process-wide via AppCompatDelegate in PluckApplication (default follow-system) and live on change. Fixes "no light page".
+- Removed the status ("Live") chip from the Setup hero (the list card chip was already gone in vc44).
