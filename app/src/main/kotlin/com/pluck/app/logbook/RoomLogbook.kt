@@ -8,6 +8,7 @@ import com.pluck.core.logbook.RoundRecord
 import com.pluck.core.logbook.SessionRecord
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Money
+import com.pluck.core.model.RevealedBoard
 import com.pluck.core.model.RoundResult
 import com.pluck.core.model.StopReason
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +94,7 @@ private fun RoundRecord.toEntity() = RoundEntity(
     balanceBeforeCents = balanceBefore?.cents,
     balanceAfterCents = balanceAfter?.cents,
     error = error,
+    revealedBoard = revealedBoard?.encode(),
 )
 
 @Suppress("unused") // kept for symmetry; History maps sessions, not rounds, today.
@@ -108,4 +110,5 @@ private fun RoundEntity.toRecord() = RoundRecord(
     balanceBefore = balanceBeforeCents?.let { Money.cents(it) },
     balanceAfter = balanceAfterCents?.let { Money.cents(it) },
     error = error,
+    revealedBoard = revealedBoard?.let { RevealedBoard.decode(it) },
 )

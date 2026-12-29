@@ -14,9 +14,11 @@ import com.pluck.core.model.Decision
 import com.pluck.core.model.GameState
 import com.pluck.core.model.Mode
 import com.pluck.core.model.Money
+import com.pluck.core.model.RevealedBoard
 import com.pluck.core.model.RoundResult
 import com.pluck.core.model.ScreenKind
 import com.pluck.core.model.StopReason
+import com.pluck.vision.RevealedBoardStitcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -85,6 +87,13 @@ class PluckEngine(
         var balanceAtRoundStart: Money? = null
         var lastPickedColumn: Int? = null
 
+        // Accumulates the end-of-round reveal across the scroll frames into one
+        // per-round board (ADR-3, B-2026-12-29-1). Fed from the RAW per-frame read
+        // (below), not the gate-confirmed one, because the reveal scrolls fast and
+        // a fast-changing frame may never clear the confirm gate — we would then
+        // miss exactly the frames we are trying to capture.
+        val boardStitcher = RevealedBoardStitcher()
+
         while (currentCoroutineContext().isActive) {
             val reading = eyes.look()
             if (reading == null) {
@@ -95,6 +104,17 @@ class PluckEngine(
                 } else {
                     stop(sessionId, tracker, StopReason.INTERRUPTED)
                 }
+            }
+
+            // Full-board capture (ADR-3): while a round is in flight, fold every
+            // frame's revealed rows into the per-round board. The read is gated on
+            // vivid reveal cells, so mid-play (wood/sprout) frames contribute
+            // nothing and only the end-of-round reveal fills it. Keyed by the row's
+            // unique multiplier, so the scroll showing a row twice never
+            // double-counts. Done on the raw read so a fast reveal frame that never
+            // confirms is still captured.
+            if (roundInFlight && reading.revealedRows.isNotEmpty()) {
+                boardStitcher.add(reading.revealedRows)
             }
 
             // Clarify/confirm (ADR-1): only act on a screen confirmed stable and
@@ -114,7 +134,12 @@ class PluckEngine(
 
             // Record a resolved round once, on the transition to a result screen.
             if (roundInFlight && state.screen.isResolved()) {
-                recordResolution(sessionId, tracker, state, balanceAtRoundStart, lastPickedColumn)
+                // Finalize the stitched board for this round, then reset for the
+                // next. An empty stitch (no confident reveal read) finalizes to
+                // null — record nothing, never a guess (spec §8).
+                val board = boardStitcher.finalize(binding.card.cashOuts).takeUnless { it.isEmpty }
+                boardStitcher.reset()
+                recordResolution(sessionId, tracker, state, balanceAtRoundStart, lastPickedColumn, board)
                 roundInFlight = false
             }
 
@@ -130,6 +155,7 @@ class PluckEngine(
                     balanceAtRoundStart = state.balance
                     lastPickedColumn = null
                     roundInFlight = true
+                    boardStitcher.reset() // a fresh round's reveal starts clean
                     if (!act(decision, state, geometry)) return stop(sessionId, tracker, StopReason.TAP_NO_EFFECT)
                 }
 
@@ -191,6 +217,7 @@ class PluckEngine(
         state: GameState,
         balanceBefore: Money?,
         pickedColumn: Int?,
+        revealedBoard: RevealedBoard?,
     ) {
         val won = state.screen == ScreenKind.REVEALED_WIN || state.lastResult == RoundResult.WIN
         val multiplier = binding.card.multiplierForRow(rules.cashOutRow)
@@ -210,6 +237,7 @@ class PluckEngine(
             result = if (won) RoundResult.WIN else RoundResult.LOSS,
             balanceBefore = balanceBefore,
             balanceAfter = state.balance,
+            revealedBoard = revealedBoard,
         )
         logbook.recordRound(record)
         listener.onRoundRecorded(record)

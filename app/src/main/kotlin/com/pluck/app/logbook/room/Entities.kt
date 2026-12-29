@@ -31,4 +31,10 @@ data class RoundEntity(
     val balanceBeforeCents: Long?,
     val balanceAfterCents: Long?,
     val error: String?,
+    /**
+     * The round's full revealed board encoded as a compact string
+     * ([com.pluck.core.model.RevealedBoard.encode], ADR-3), or null if none was
+     * read. Added in DB v2.
+     */
+    val revealedBoard: String? = null,
 )

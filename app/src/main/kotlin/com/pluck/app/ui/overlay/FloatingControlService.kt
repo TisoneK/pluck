@@ -208,6 +208,16 @@ class FloatingControlService : LifecycleService() {
                 mainHandler.post { if (!paused) showMove(decision) }
             }
 
+            override fun onRoundRecorded(record: com.pluck.core.logbook.RoundRecord) {
+                // Persist the round's full revealed board (ADR-3) into the Watch
+                // recording as a time-ordered boards.jsonl line, so the pattern
+                // track gets dense per-round bomb positions (not just the 1-2
+                // row-1 reveals the end-of-round scroll leaves on screen). The
+                // Watch readout's logbook is in-memory and discarded, so the
+                // recording file is the durable export path here.
+                recorder?.recordBoard(record.timestampMillis, record.revealedBoard)
+            }
+
             override fun onStopped(outcome: EngineOutcome) {
                 mainHandler.post { binding.moveStrip.visibility = View.GONE }
             }
