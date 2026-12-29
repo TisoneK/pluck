@@ -121,3 +121,8 @@ Written into `core/templates/memory/office/agents/sessions.md` by mistake (2026-
 - Teal is now the base palette (md_* = teal, light + dark); Green is a selectable overlay (Theme.Pluck.Green). Default themeChoice = teal; bubble + all screens open teal.
 - Appearance: added Light/Dark/System control, applied process-wide via AppCompatDelegate in PluckApplication (default follow-system) and live on change. Fixes "no light page".
 - Removed the status ("Live") chip from the Setup hero (the list card chip was already gone in vc44).
+
+---
+## 2026-12-29 — core incident resolved (Imani OF01SS03)
+- Core restored via `ledger-sync rollback` (owner-approved; commit 4433de0); `ledger-sync verify` passes (2.5.2). The 5 entries above are the rescued copy — they now live only here. Incident flaw → FIXED.
+- **Main target still OPEN:** the pattern/sessions work was never realigned — that remains the real unfinished item (not this incident).

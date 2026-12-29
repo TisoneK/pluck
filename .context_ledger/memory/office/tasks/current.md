@@ -11,7 +11,7 @@ entry and backlog before starting.
   the next feature after the overlay-readout + recognition fixing round wrapped.
 - **Status:** LIVE step 2 built & delivered (vc37 — real taps wired e2e, behind safety gates); owner to run the on-device verification, then build+merge
 - **Review 2026-12-29 (Imani OF01SS03) — REALIGN NEEDED before more pattern work:** filed `reviews/2026-12-29-ui-review.md` + `reviews/2026-12-29-pattern-review.md` (incl. RNG/predictability deep-dive). Owner flagged the goal of the "pattern/sessions" work was never pinned down → the next session must realign on the intended deliverable BEFORE producing; don't assume the predictability write-up closed it. UI finding that stands: vc36/37 tap-target preview on-device looks aligned (circles 1–5 on active row, ring on STAKE) → supports vc37 verify/merge (not proof a real tap lands). Protocol gap logged: `flaws/log.md` 2026-12-29.
-- **Core integrity BROKEN (open, 2026-12-29):** `ledger-sync verify` fails — vc40-46 session records were written into the core template (`core/templates/.../sessions.md`), corrupting core and leaking history out of the real log. Entries rescued into `agents/sessions.md`; fix = `ledger-sync rollback` (pending owner go-ahead — rewrites core). Incident in `flaws/log.md`.
+- **Core integrity RESOLVED (2026-12-29):** vc40-46 records had leaked into the core template; entries rescued into `agents/sessions.md`, core restored via `ledger-sync rollback` (commit 4433de0), `verify` passes. Incident FIXED in `flaws/log.md`. Guard suggestion (block `core/` edits) left OPEN for maintainer.
 
 ## Fixing round — DONE this session (vc24–vc35, branch `claude/dreamy-newton-5il5ox`)
 Builds + `:vision`/`:app` unit tests + ledger gates pass on every commit; branch-only.
