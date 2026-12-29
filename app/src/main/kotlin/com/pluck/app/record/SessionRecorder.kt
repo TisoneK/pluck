@@ -2,7 +2,9 @@ package com.pluck.app.record
 
 import android.graphics.Bitmap
 import com.pluck.app.eyes.Frame
+import com.pluck.core.model.RevealedBoard
 import java.io.File
+import java.util.Locale
 
 /**
  * Records a session's captured frames as JPEG screenshots in a per-session
@@ -22,6 +24,7 @@ class SessionRecorder(val directory: File) {
     private var saved = 0
     private var lastSaveMs = 0L
     private var lastHash: Long? = null
+    private var boardsWritten = 0
 
     val frameCount: Int get() = saved
 
@@ -90,6 +93,35 @@ class SessionRecorder(val directory: File) {
 
     private fun hammingDistance(a: Long, b: Long): Int = java.lang.Long.bitCount(a xor b)
 
+    /**
+     * Append one round's revealed board to `boards.jsonl` in the session folder
+     * (ADR-3, B-2026-12-29-1): one JSON line per round, in round order, so the
+     * pattern track gets a dense time-ordered position table inside the Watch
+     * recording (the file ships in the export zip with the frames). A null/empty
+     * board writes nothing — couldn't-read ⇒ record nothing (spec §8). Returns
+     * whether a line was written.
+     */
+    fun recordBoard(timestampMillis: Long, board: RevealedBoard?): Boolean {
+        if (board == null || board.isEmpty) return false
+        val round = boardsWritten + 1
+        val rows = board.rows.joinToString(",") { r ->
+            val mult = String.format(Locale.ROOT, "%.2f", r.multiplier)
+            val cols = r.bombColumns.joinToString(",")
+            """{"row":${r.row},"multiplier":$mult,"bombColumns":[$cols]}"""
+        }
+        val line = """{"round":$round,"ts":$timestampMillis,"rows":[$rows]}""" + "\n"
+        return try {
+            File(directory, BOARDS_FILE).appendText(line)
+            boardsWritten = round
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** How many per-round boards have been recorded to `boards.jsonl`. */
+    val boardCount: Int get() = boardsWritten
+
     /** Write the session metadata file. Safe to call once at the end. */
     fun finish(mode: String, startedAtMs: Long, stoppedAtMs: Long, width: Int, height: Int) {
         val json = buildString {
@@ -98,6 +130,7 @@ class SessionRecorder(val directory: File) {
             append("  \"startedAt\": ").append(startedAtMs).append(",\n")
             append("  \"stoppedAt\": ").append(stoppedAtMs).append(",\n")
             append("  \"frames\": ").append(saved).append(",\n")
+            append("  \"boards\": ").append(boardsWritten).append(",\n")
             append("  \"captureWidth\": ").append(width).append(",\n")
             append("  \"captureHeight\": ").append(height).append("\n")
             append("}\n")
@@ -106,6 +139,9 @@ class SessionRecorder(val directory: File) {
     }
 
     companion object {
+        /** Time-ordered per-round revealed boards, one JSON object per line (ADR-3). */
+        const val BOARDS_FILE = "boards.jsonl"
+
         private const val JPEG_QUALITY = 80
 
         // A saved frame within this dHash Hamming distance of the previous one

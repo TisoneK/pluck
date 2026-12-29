@@ -20,6 +20,7 @@ import com.pluck.vision.AppleOfFortuneReader
 import com.pluck.vision.AppleOfFortuneVision
 import com.pluck.vision.BoardGeometry
 import com.pluck.vision.RatioPoint
+import com.pluck.vision.RevealedBoardReader
 import com.pluck.vision.TextBox
 
 /**
@@ -70,7 +71,14 @@ class AppleOfFortuneRecognizer(
         // Where to tap this frame (ratios), for the tap-target preview and the
         // tap plan — null off a board or when the active row can't be located.
         val geometry = AppleOfFortuneGeometry.locate(image, board.screen)
-        return Reading(parsed.state, parsed.confidence, geometry)
+        // The revealed rows on this frame (ADR-3): bomb column(s) per readable
+        // ladder row. Empty unless this frame shows a vivid reveal; the engine
+        // stitches them across the end-of-round scroll. Skipped on UNKNOWN screens
+        // (no board, and we only cropped the account pill — no ladder to read).
+        val revealedRows =
+            if (board.screen == ScreenKind.UNKNOWN) emptyList()
+            else RevealedBoardReader.readRevealedRows(image, boxes)
+        return Reading(parsed.state, parsed.confidence, geometry, revealedRows)
     }
 
     private fun readAccountPill(frame: Frame): List<TextBox> {

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "20261229T205755Z-Jabari-669db8ca",
+  "type": "release",
+  "session": "OF01SS04",
+  "agent": "Jabari",
+  "created": "2026-12-29T20:57:55Z",
+  "issue": "b-2026-12-29-1-fullboard",
+  "body": "B-2026-12-29-1 built + PR #1 to main (do not merge; owner on-device verify). ADR-3; :vision reveal read+stitch, :core data+codec, :app engine/recorder/logbook wiring. Builds + all unit tests pass.",
+  "paths": [],
+  "refs": ["20261229T203831Z-Jabari-e4ecc6a6", "6b1e6e0", "486461c", "6ba3741"],
+  "option": null,
+  "selected": null,
+  "owner": null,
+  "participants": []
+}

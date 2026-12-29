@@ -9,6 +9,7 @@ import com.pluck.app.hands.Hands
 import com.pluck.app.hands.TapPlan
 import com.pluck.vision.BoardGeometry
 import com.pluck.vision.RatioPoint
+import com.pluck.vision.RevealedRow
 import com.pluck.cards.appleoffortune.AppleOfFortuneCard
 import com.pluck.core.logbook.Logbook
 import com.pluck.core.logbook.RoundRecord
@@ -31,8 +32,11 @@ import org.junit.Test
  */
 class PluckEngineTest {
 
-    private fun reading(screen: ScreenKind, confidence: Double = 0.9) =
-        Reading(GameState(screen = screen), confidence)
+    private fun reading(
+        screen: ScreenKind,
+        confidence: Double = 0.9,
+        revealed: List<RevealedRow> = emptyList(),
+    ) = Reading(GameState(screen = screen), confidence, revealedRows = revealed)
 
     private fun engine(
         eyes: Eyes,
@@ -66,6 +70,45 @@ class PluckEngineTest {
         assertEquals(EngineOutcome.Finished, outcome)
         assertEquals(1, logbook.rounds.size)
         assertEquals(RoundResult.WIN, logbook.rounds.first().result)
+    }
+
+    @Test fun stitches_the_revealed_board_across_frames_onto_the_round_record() = runTest {
+        // The reveal rows arrive on frames during the round (while it is in flight)
+        // and are stitched, keyed by multiplier, onto the recorded round (ADR-3).
+        // Row 1 (x1.23) bomb at col 2 on one frame; row 2 (x1.54) bomb at col 0 on
+        // the next — different scroll windows merged into one board.
+        val eyes = QueueEyes(
+            listOf(
+                reading(ScreenKind.READY), reading(ScreenKind.READY),
+                reading(ScreenKind.PICKING, revealed = listOf(RevealedRow(1.23, listOf(2), 0.9))),
+                reading(ScreenKind.PICKING, revealed = listOf(RevealedRow(1.54, listOf(0), 0.9))),
+                reading(ScreenKind.REVEALED_WIN), reading(ScreenKind.REVEALED_WIN),
+            ),
+        )
+        val logbook = FakeLogbook()
+
+        engine(eyes, logbook).run()
+
+        val board = logbook.rounds.single().revealedBoard
+        requireNotNull(board) { "the round should carry the stitched board" }
+        assertEquals(listOf(1, 2), board.rows.map { it.row })
+        assertEquals(listOf(2), board.rows[0].bombColumns)
+        assertEquals(listOf(0), board.rows[1].bombColumns)
+    }
+
+    @Test fun records_no_board_when_no_reveal_was_read() = runTest {
+        val eyes = QueueEyes(
+            listOf(
+                reading(ScreenKind.READY), reading(ScreenKind.READY),
+                reading(ScreenKind.PICKING), reading(ScreenKind.PICKING),
+                reading(ScreenKind.REVEALED_WIN), reading(ScreenKind.REVEALED_WIN),
+            ),
+        )
+        val logbook = FakeLogbook()
+
+        engine(eyes, logbook).run()
+
+        assertEquals("no reveal read ⇒ null board, never a guess", null, logbook.rounds.single().revealedBoard)
     }
 
     @Test fun stops_when_the_screen_never_confirms() = runTest {
