@@ -88,3 +88,4 @@ re-seeded into the new office explicitly, and nothing else carries over.
 - **Open:** owner on-device e2e of real LIVE taps (taps land + round flow) remains the gate before merging vc37; `current.md` status line updated with the aim-looks-aligned note.
 - **Report:** `office/reviews/2026-12-29-review.md`
 - **Git identity:** Tisone Kironget; Co-Authored-By Claude Opus 4.8; `Ledger-Session: OF01SS03`.
+- **Correction (owner, same session):** owner wanted UI and pattern kept as **separate reviews**, not combined. Split the combined `2026-12-29-review.md` into `2026-12-29-ui-review.md` (app screenshots) + `2026-12-29-pattern-review.md` (session recordings); removed the combined doc. Those two files are the reports for this session.
