@@ -10,6 +10,7 @@ entry and backlog before starting.
 - **Task:** LIVE screen interaction for Apple of Fortune (the Hands / `TapPlan`) —
   the next feature after the overlay-readout + recognition fixing round wrapped.
 - **Status:** LIVE step 2 built & delivered (vc37 — real taps wired e2e, behind safety gates); owner to run the on-device verification, then build+merge
+- **Review 2026-12-29 (Imani OF01SS03):** owner's screenshots show the vc36/37 tap-target preview on-device — circles 1–5 on the active row, ring on STAKE, **aim looks aligned**; supports the verify/merge step (does not itself prove a real tap lands). See `reviews/2026-12-29-review.md`.
 
 ## Fixing round — DONE this session (vc24–vc35, branch `claude/dreamy-newton-5il5ox`)
 Builds + `:vision`/`:app` unit tests + ledger gates pass on every commit; branch-only.

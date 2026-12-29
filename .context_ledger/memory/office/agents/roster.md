@@ -61,7 +61,7 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
-| Baraka | OF01SS02 | claude-opus-4-8 | Eyes: session recording + export/share, overlay polish | Working | Resumed after clock-out — record/export features, iterating on owner feedback |
+| Imani | OF01SS03 | claude-opus-4-8 | Evidence review (review-only): 7 watch recordings + 13 workflow screenshots — UI + pattern read | Working | Filed review 2026-12-29; on-device tap-target preview (vc36/37) looks aligned → supports vc37 merge |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,
